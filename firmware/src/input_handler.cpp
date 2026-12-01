@@ -1,0 +1,168 @@
+#include "input_handler.h"
+#include "display_manager.h"
+#include "mood_engine.h"
+#include "haptics.h"
+#include "ble_manager.h"
+
+InputHandler inputHandler;
+
+extern void resetInactivityTimer();
+extern void enterDeepSleep();
+
+static const char* MAGIC_8_BALL_ANSWERS[] = {
+    "YES FOR SURE!",
+    "MOST LIKELY",
+    "ASK AGAIN LATER",
+    "DON'T COUNT ON IT",
+    "SIGNS POINT YES",
+    "OUTLOOK GOOD",
+    "MY REPLY IS NO",
+    "ABSOLUTELY YES!"
+};
+static const size_t MAGIC_8_COUNT = sizeof(MAGIC_8_BALL_ANSWERS) / sizeof(MAGIC_8_BALL_ANSWERS[0]);
+
+void InputHandler::init() {
+#if defined(TEST_OLED_ONLY) || (PIN_TOUCH < 0) || (PIN_SHAKE < 0)
+    Serial.println(F("[INPUT] Dummy mode active (auto-demo + Serial commands: next, pet, shake, nudge <msg>)."));
+    lastTouchState = false;
+    lastShakeState = HIGH;
+#else
+    pinMode(PIN_TOUCH, INPUT);
+    pinMode(PIN_SHAKE, INPUT_PULLUP);
+
+    lastTouchState = digitalRead(PIN_TOUCH);
+    lastShakeState = digitalRead(PIN_SHAKE);
+#endif
+}
+
+void InputHandler::handleSingleTap() {
+    Serial.println(F("[INPUT] Single Tap -> Next Screen"));
+    haptics.trigger(HAPTIC_CLICK);
+    displayManager.nextScreen();
+}
+
+void InputHandler::handleDoubleTap() {
+    Serial.println(F("[INPUT] Double Tap -> Pet Reaction"));
+    moodEngine.pet();
+    displayManager.setScreen(SCREEN_PET);
+}
+
+void InputHandler::handleLongPress() {
+    Serial.println(F("[INPUT] Long Press -> Entering Sleep"));
+    haptics.trigger(HAPTIC_ALERT);
+    delay(100);
+    enterDeepSleep();
+}
+
+void InputHandler::handleShake() {
+    Serial.println(F("[INPUT] Shake Detected!"));
+    bleManager.notifyShake();
+
+    if (displayManager.getScreen() == SCREEN_PET) {
+        // Pet dizzy reaction
+        moodEngine.shake();
+    } else {
+        // Show Magic 8-Ball answer on any other screen
+        int idx = random(0, MAGIC_8_COUNT);
+        displayManager.showMagic8Ball(MAGIC_8_BALL_ANSWERS[idx]);
+        moodEngine.shake();
+    }
+}
+
+void InputHandler::update() {
+    uint32_t now = millis();
+
+#if defined(TEST_OLED_ONLY) || (PIN_TOUCH < 0) || (PIN_SHAKE < 0)
+    // Dummy mode: accept Serial test commands & cycle demo screens every 5s
+    static uint32_t lastAutoCycle = 0;
+    if (Serial.available()) {
+        String cmd = Serial.readStringUntil('\n');
+        cmd.trim();
+        resetInactivityTimer();
+        lastAutoCycle = now;
+        if (cmd.equalsIgnoreCase("next")) {
+            handleSingleTap();
+        } else if (cmd.equalsIgnoreCase("pet")) {
+            handleDoubleTap();
+        } else if (cmd.equalsIgnoreCase("shake")) {
+            handleShake();
+        } else if (cmd.startsWith("nudge ")) {
+            displayManager.showNudge(cmd.substring(6));
+        }
+    }
+    if (now - lastAutoCycle >= 5000) {
+        lastAutoCycle = now;
+        displayManager.nextScreen();
+    }
+    return;
+#else
+    // ==========================================
+    // 1. TOUCH SENSOR (GPIO 0, Active HIGH)
+    // ==========================================
+    bool currentTouch = digitalRead(PIN_TOUCH);
+
+    if (currentTouch != lastTouchState) {
+        lastTouchState = currentTouch;
+        resetInactivityTimer();
+        interactionFlag = true;
+
+        if (currentTouch) {
+            // Touch pressed down
+            touchPressStartTime = now;
+            longPressFired = false;
+        } else {
+            // Touch released
+            uint32_t pressDuration = now - touchPressStartTime;
+            if (!longPressFired && pressDuration >= DEBOUNCE_MS) {
+                tapCount++;
+                lastReleaseTime = now;
+            }
+        }
+    }
+
+    // Check for active long press
+    if (currentTouch && !longPressFired) {
+        if (now - touchPressStartTime >= LONG_PRESS_MS) {
+            longPressFired = true;
+            tapCount = 0;
+            handleLongPress();
+        }
+    }
+
+    // Resolve taps after double-tap window expires
+    if (tapCount > 0 && !currentTouch) {
+        if (tapCount >= 2) {
+            handleDoubleTap();
+            tapCount = 0;
+        } else if (now - lastReleaseTime > DOUBLE_TAP_WINDOW_MS) {
+            handleSingleTap();
+            tapCount = 0;
+        }
+    }
+
+    // ==========================================
+    // 2. SHAKE / TILT SENSOR (GPIO 1, INPUT_PULLUP)
+    // ==========================================
+    bool currentShake = digitalRead(PIN_SHAKE);
+
+    if (currentShake != lastShakeState) {
+        lastShakeState = currentShake;
+        resetInactivityTimer();
+        interactionFlag = true;
+
+        if (shakeTransitionCount == 0) {
+            shakeWindowStart = now;
+        }
+        shakeTransitionCount++;
+    }
+
+    if (shakeTransitionCount > 0) {
+        if (shakeTransitionCount >= SHAKE_MIN_TRANSITIONS) {
+            handleShake();
+            shakeTransitionCount = 0;
+        } else if (now - shakeWindowStart > SHAKE_DETECTION_WINDOW) {
+            shakeTransitionCount = 0; // Window expired
+        }
+    }
+#endif
+}
