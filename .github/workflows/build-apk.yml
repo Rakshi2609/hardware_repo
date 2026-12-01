@@ -53,22 +53,7 @@ jobs:
       - name: Build Spotify Notification-Listener APK
         working-directory: app
         run: |
-          python3 -c '
-          p = "android/app/src/main/AndroidManifest.xml"
-          s = open(p).read()
-          svc = """        <service
-            android:name="notification.listener.service.NotificationListener"
-            android:label="Smart Buddy Spotify Bridge"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-"""
-          s = s.replace("<meta-data", svc + "        <meta-data", 1)
-          open(p, "w").write(s)
-          '
+          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read(); svc="<service android:name=\"notification.listener.service.NotificationListener\" android:label=\"Smart Buddy Spotify Bridge\" android:permission=\"android.permission.BIND_NOTIFICATION_LISTENER_SERVICE\" android:exported=\"true\"><intent-filter><action android:name=\"android.service.notification.NotificationListenerService\" /></intent-filter></service>\n"; open(p,"w").write(s.replace("<meta-data", svc+"<meta-data", 1))'
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk dist-apks/app-release-spotify-listener.apk
 

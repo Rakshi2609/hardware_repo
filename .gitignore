@@ -21,3 +21,5 @@ Thumbs.db
 *.bak
 .idea/
 *.iml
+config.bat
+node_modules
