@@ -51,6 +51,10 @@ class SerialBridge:
                 self._append_log(f"[USB BRIDGE] Connected to {self.port} @ {self.baud}")
                 threading.Thread(target=self._auto_sync_time, daemon=True).start()
                 return True
+            except Exception as exc:
+                self.ser = None
+                self._append_log(f"[USB BRIDGE] Offline ({exc})")
+                return False
 
     def _auto_sync_time(self):
         time.sleep(2.0)
@@ -58,10 +62,6 @@ class SerialBridge:
             now_utc = int(time.time())
             tz_offset = int(time.localtime().tm_gmtoff)
             self.send_line(f"TIME:{now_utc}|{tz_offset}")
-            except Exception as exc:
-                self.ser = None
-                self._append_log(f"[USB BRIDGE] Offline ({exc})")
-                return False
 
     def disconnect(self):
         with self.lock:
