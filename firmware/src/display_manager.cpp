@@ -104,10 +104,11 @@ void DisplayManager::setScreen(ScreenMode mode) {
     spotifyScrollOffset = 0;
 }
 
-void DisplayManager::setTime(uint32_t unixTime) {
+void DisplayManager::setTime(uint32_t unixTime, int32_t tzOffsetSec) {
     localUnixEpoch = unixTime;
+    timezoneOffsetSec = tzOffsetSec;
     lastEpochSyncMillis = millis();
-    Serial.printf("[DISPLAY] Time synced: %u\n", unixTime);
+    Serial.printf("[DISPLAY] Time synced: %u (tz offset %d s)\n", unixTime, (int)tzOffsetSec);
 }
 
 void DisplayManager::setWeather(int temp, const String& condition) {
@@ -185,9 +186,9 @@ void DisplayManager::renderStatusBar() {
 void DisplayManager::renderClockScreen() {
     renderStatusBar();
 
-    // Compute approximate time from local epoch
+    // Compute approximate local time from UTC epoch + timezone offset
     uint32_t currentEpoch = localUnixEpoch + ((millis() - lastEpochSyncMillis) / 1000);
-    time_t rawtime = (time_t)currentEpoch;
+    time_t rawtime = (time_t)((int64_t)currentEpoch + timezoneOffsetSec);
     struct tm* ti = gmtime(&rawtime);
     if (ti == nullptr) {
         time_t fallback = 0;

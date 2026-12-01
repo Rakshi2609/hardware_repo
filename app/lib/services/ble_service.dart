@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../models/keychain_state.dart';
 
 class BleService {
@@ -32,6 +33,12 @@ class BleService {
 
   Future<void> startScan() async {
     if (_stateRef?.connectionState == BleConnectionState.scanning) return;
+
+    await [
+      Permission.bluetoothScan,
+      Permission.bluetoothConnect,
+      Permission.locationWhenInUse,
+    ].request();
 
     _stateRef?.setConnectionState(BleConnectionState.scanning);
 
@@ -171,7 +178,8 @@ class BleService {
 
   Future<void> syncTime() async {
     int unixTs = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000;
-    await sendCommand("TIME:$unixTs");
+    int tzOffsetSec = DateTime.now().timeZoneOffset.inSeconds;
+    await sendCommand("TIME:$unixTs|$tzOffsetSec");
   }
 
   Future<void> sendWeather(int temp, String condition) async {

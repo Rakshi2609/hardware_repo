@@ -101,9 +101,18 @@ void BleManager::handleCommand(const String& cmd) {
     Serial.printf("[BLE CMD] %s\n", cmd.c_str());
 
     if (cmd.startsWith("TIME:")) {
-        uint32_t ts = cmd.substring(5).toInt();
-        if (ts > 0) {
-            displayManager.setTime(ts);
+        int pipeIdx = cmd.indexOf('|', 5);
+        if (pipeIdx > 0) {
+            uint32_t ts = cmd.substring(5, pipeIdx).toInt();
+            int32_t tzOffset = cmd.substring(pipeIdx + 1).toInt();
+            if (ts > 0) {
+                displayManager.setTime(ts, tzOffset);
+            }
+        } else {
+            uint32_t ts = cmd.substring(5).toInt();
+            if (ts > 0) {
+                displayManager.setTime(ts);
+            }
         }
     } else if (cmd.startsWith("WEATH:")) {
         // Format: WEATH:<temp>|<condition>

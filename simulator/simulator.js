@@ -84,7 +84,11 @@ const espState = {
   lastAnimTick: 0,
 };
 
-// Web Bluetooth Handles
+function buildTimeCommand() {
+  const ts = Math.floor(Date.now() / 1000);
+  const tzOffsetSec = -new Date().getTimezoneOffset() * 60;
+  return `TIME:${ts}|${tzOffsetSec}`;
+}
 let bleDevice = null;
 let bleCmdChar = null;
 let bleDataChar = null;
@@ -338,8 +342,7 @@ async function connectWebBluetooth() {
     logSerial(`[BLE] Connected wirelessly to ${bleDevice.name || 'SmartBuddy-Key'}!`);
 
     // Sync current time immediately
-    const ts = Math.floor(Date.now() / 1000);
-    await sendToHardware(`TIME:${ts}`);
+    await sendToHardware(buildTimeCommand());
   } catch (err) {
     logSerial(`[BLE] Cancelled/Error: ${err.message}`, 'err');
     setBleUiState('disconnected');
@@ -936,7 +939,7 @@ function startAutoDemo() {
   updateTransportUi();
 
   const steps = [
-    [0, () => { logSerial('[DEMO] Step 1: Sync Clock & Show Time'); handleCommand(`TIME:${Math.floor(Date.now() / 1000)}`, false); handleCommand('SCREEN:CLOCK', false); }],
+    [0, () => { logSerial('[DEMO] Step 1: Sync Clock & Show Time'); handleCommand(buildTimeCommand(), false); handleCommand('SCREEN:CLOCK', false); }],
     [2500, () => { logSerial('[DEMO] Step 2: Live Weather View'); handleCommand('WEATH:25|Sunny', false); }],
     [5500, () => { logSerial('[DEMO] Step 3: Spotify Now Playing'); handleCommand('SPOT:Blinding Lights|The Weeknd|PLAY', false); }],
     [8500, () => { logSerial('[DEMO] Step 4: Pet Happy Reaction'); handleCommand('MOOD:HAPPY', false); }],
@@ -1000,8 +1003,7 @@ document.querySelectorAll('.test-chip').forEach((chip) => {
 
 // --- Time & Weather Sync ---
 document.getElementById('syncTimeBtn').addEventListener('click', () => {
-  const ts = Math.floor(Date.now() / 1000);
-  handleCommand(`TIME:${ts}`);
+  handleCommand(buildTimeCommand());
   handleCommand('SCREEN:CLOCK');
 });
 

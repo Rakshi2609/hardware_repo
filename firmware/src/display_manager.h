@@ -41,7 +41,7 @@ public:
     void turnOn();
 
     // Data updaters
-    void setTime(uint32_t unixTime);
+    void setTime(uint32_t unixTime, int32_t tzOffsetSec = 19800);
     void setWeather(int temp, const String& condition);
     void setSpotify(const String& track, const String& artist, bool isPlaying);
     void showNudge(const String& message);
@@ -61,7 +61,8 @@ private:
     bool bleConnected = false;
 
     // Timekeeping
-    uint32_t localUnixEpoch = 1774000000; // Default sensible fallback
+    uint32_t localUnixEpoch = 1796118000; // Sensible fallback
+    int32_t timezoneOffsetSec = 19800;    // Default UTC+05:30 (IST)
     uint32_t lastEpochSyncMillis = 0;
 
     // Per-screen state
