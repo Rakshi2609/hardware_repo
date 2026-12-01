@@ -3,7 +3,7 @@
 StorageManager storage;
 
 bool StorageManager::init() {
-    if (!LittleFS.begin(true)) {
+    if (!LittleFS.begin(true, "/littlefs", 10, "littlefs")) {
         Serial.println("[STORAGE] LittleFS mount failed, formatted.");
         return false;
     }
