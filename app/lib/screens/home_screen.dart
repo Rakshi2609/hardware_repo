@@ -86,7 +86,11 @@ class _HomeScreenState extends State<HomeScreen> {
             Center(
               child: VirtualOledScreen(state: state, scale: 2.3),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
+
+            // BLE Status & Reset Keychain Bar
+            _buildBleControlBar(state),
+            const SizedBox(height: 14),
 
             // 2. Battery & Quick Mood Selector
             _buildMoodAndBatteryRow(state),
@@ -168,6 +172,55 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildBleControlBar(KeychainState state) {
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          Icon(
+            state.isConnected ? Icons.check_circle : Icons.bluetooth_searching,
+            color: state.isConnected ? const Color(0xFF70EE9C) : const Color(0xFF00BBF9),
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              state.bleStatusMessage,
+              style: const TextStyle(color: Color(0xFFCCD6F6), fontSize: 12),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFF00F5D4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            ),
+            onPressed: () => BleService().resetBle(),
+            icon: const Icon(Icons.refresh, size: 15),
+            label: const Text("Reset BLE", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+          ),
+          if (state.isConnected)
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFFFB703),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              ),
+              onPressed: () {
+                BleService().resetKeychain();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Resetting ESP32 Keychain...")),
+                );
+              },
+              icon: const Icon(Icons.restart_alt, size: 15),
+              label: const Text("Reboot", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+            ),
+        ],
       ),
     );
   }

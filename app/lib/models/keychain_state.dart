@@ -9,6 +9,7 @@ enum BleConnectionState {
 
 class KeychainState extends ChangeNotifier {
   BleConnectionState _connectionState = BleConnectionState.disconnected;
+  String _bleStatusMessage = "Tap Scan & Pair to connect";
   int _batteryPercent = 95;
   String _currentMood = "HAPPY";
   String _activeScreen = "CLOCK";
@@ -25,6 +26,7 @@ class KeychainState extends ChangeNotifier {
 
   // Getters
   BleConnectionState get connectionState => _connectionState;
+  String get bleStatusMessage => _bleStatusMessage;
   bool get isConnected => _connectionState == BleConnectionState.connected;
   int get batteryPercent => _batteryPercent;
   String get currentMood => _currentMood;
@@ -41,8 +43,16 @@ class KeychainState extends ChangeNotifier {
   int get flashTotalBytes => _flashTotalBytes;
 
   // Updaters
-  void setConnectionState(BleConnectionState state) {
+  void setConnectionState(BleConnectionState state, [String? message]) {
     _connectionState = state;
+    if (message != null) {
+      _bleStatusMessage = message;
+    }
+    notifyListeners();
+  }
+
+  void setBleStatusMessage(String message) {
+    _bleStatusMessage = message;
     notifyListeners();
   }
 

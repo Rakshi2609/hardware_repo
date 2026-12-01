@@ -846,6 +846,11 @@ document.getElementById('espAutoCycleBtn').addEventListener('click', () => {
   setEspAutoCycle(!espState.espAutoCycle);
 });
 
+document.getElementById('espResetBtn').addEventListener('click', () => {
+  handleCommand('CMD:RESET', false);
+  logSerial('[SYSTEM] Sent CMD:RESET to ESP32');
+});
+
 // --- Virtual Hardware Touch & Shake Controls ---
 let touchStartTime = 0;
 let touchTapCount = 0;

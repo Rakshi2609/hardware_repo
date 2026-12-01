@@ -22,8 +22,10 @@ class BleService {
   BluetoothCharacteristic? statusChar;
 
   StreamSubscription<List<ScanResult>>? _scanSub;
+  StreamSubscription<bool>? _isScanningSub;
   StreamSubscription<BluetoothConnectionState>? _connStateSub;
   StreamSubscription<List<int>>? _statusSub;
+  bool _foundMatch = false;
 
   KeychainState? _stateRef;
 
@@ -31,53 +33,155 @@ class BleService {
     _stateRef = state;
   }
 
-  Future<void> startScan() async {
-    if (_stateRef?.connectionState == BleConnectionState.scanning) return;
+  Future<void> resetBle() async {
+    _stateRef?.setBleStatusMessage("Resetting BLE adapter & rescanning...");
+    await _scanSub?.cancel();
+    await _isScanningSub?.cancel();
+    _scanSub = null;
+    _isScanningSub = null;
+    try {
+      await FlutterBluePlus.stopScan();
+    } catch (_) {}
+    await disconnect();
+    await Future.delayed(const Duration(milliseconds: 350));
+    await startScan();
+  }
 
-    await [
+  Future<void> resetKeychain() async {
+    await sendCommand("CMD:RESET");
+  }
+
+  Future<void> startScan() async {
+    if (_stateRef?.connectionState == BleConnectionState.scanning) {
+      // Tapping again while scanning cancels & resets cleanly
+      await FlutterBluePlus.stopScan();
+      _stateRef?.setConnectionState(BleConnectionState.disconnected, "Scan cancelled");
+      return;
+    }
+
+    final statuses = await [
       Permission.bluetoothScan,
       Permission.bluetoothConnect,
       Permission.locationWhenInUse,
     ].request();
 
-    _stateRef?.setConnectionState(BleConnectionState.scanning);
+    if (statuses[Permission.bluetoothScan]?.isDenied == true ||
+        statuses[Permission.bluetoothConnect]?.isDenied == true) {
+      _stateRef?.setConnectionState(
+        BleConnectionState.disconnected,
+        "Bluetooth permission denied — allow Nearby Devices in Settings",
+      );
+      return;
+    }
+
+    // Check Bluetooth radio state
+    try {
+      final adapterState = await FlutterBluePlus.adapterState.first;
+      if (adapterState != BluetoothAdapterState.on) {
+        _stateRef?.setBleStatusMessage("Turning Bluetooth ON...");
+        try {
+          await FlutterBluePlus.turnOn();
+          await Future.delayed(const Duration(milliseconds: 700));
+        } catch (_) {
+          _stateRef?.setConnectionState(
+            BleConnectionState.disconnected,
+            "Turn Bluetooth ON in phone settings",
+          );
+          return;
+        }
+      }
+    } catch (_) {}
+
+    _foundMatch = false;
+    _stateRef?.setConnectionState(
+      BleConnectionState.scanning,
+      "Scanning for SmartBuddy-Key...",
+    );
 
     try {
+      await _scanSub?.cancel();
+      await _isScanningSub?.cancel();
       await FlutterBluePlus.stopScan();
-      await FlutterBluePlus.startScan(
-        withServices: [Guid(SERVICE_UUID)],
-        timeout: const Duration(seconds: 15),
-      );
 
-      _scanSub = FlutterBluePlus.scanResults.listen((results) async {
+      // Check if Android already has SmartBuddy connected/cached
+      for (final d in FlutterBluePlus.connectedDevices) {
+        if (d.platformName.toLowerCase().contains("smartbuddy")) {
+          _foundMatch = true;
+          await connectToDevice(d);
+          return;
+        }
+      }
+
+      _scanSub = FlutterBluePlus.onScanResults.listen((results) async {
+        if (_foundMatch) return;
         for (ScanResult r in results) {
-          if (r.device.platformName.contains("SmartBuddy") ||
-              r.advertisementData.serviceUuids.contains(Guid(SERVICE_UUID))) {
+          final advName = r.advertisementData.advName.toLowerCase();
+          final platName = r.device.platformName.toLowerCase();
+          final hasService = r.advertisementData.serviceUuids.any(
+            (u) => u.toString().toLowerCase() == SERVICE_UUID,
+          );
+          if (advName.contains("smartbuddy") ||
+              platName.contains("smartbuddy") ||
+              hasService) {
+            _foundMatch = true;
+            await _scanSub?.cancel();
+            _scanSub = null;
             await FlutterBluePlus.stopScan();
+            _stateRef?.setBleStatusMessage("Found SmartBuddy-Key! Connecting...");
             await connectToDevice(r.device);
             break;
           }
         }
       });
+
+      _isScanningSub = FlutterBluePlus.isScanning.listen((scanning) {
+        if (!scanning &&
+            !_foundMatch &&
+            _stateRef?.connectionState == BleConnectionState.scanning) {
+          _stateRef?.setConnectionState(
+            BleConnectionState.disconnected,
+            "SmartBuddy-Key not found. Ensure ESP32 is on & tap Reset BLE",
+          );
+        }
+      });
+
+      // Scan without service filter to avoid Android 128-bit UUID scan filter bugs
+      await FlutterBluePlus.startScan(
+        timeout: const Duration(seconds: 12),
+        androidUsesFineLocation: true,
+      );
     } catch (e) {
       debugPrint("[BLE] Scan error: $e");
-      _stateRef?.setConnectionState(BleConnectionState.disconnected);
+      _stateRef?.setConnectionState(
+        BleConnectionState.disconnected,
+        "Scan failed: $e",
+      );
     }
   }
 
   Future<void> connectToDevice(BluetoothDevice device) async {
-    _stateRef?.setConnectionState(BleConnectionState.connecting);
+    _stateRef?.setConnectionState(
+      BleConnectionState.connecting,
+      "Connecting to ${device.platformName.isNotEmpty ? device.platformName : 'SmartBuddy-Key'}...",
+    );
     connectedDevice = device;
 
     try {
-      await device.connect(autoConnect: false, timeout: const Duration(seconds: 10));
+      await device.connect(autoConnect: false, timeout: const Duration(seconds: 12));
 
+      await _connStateSub?.cancel();
       _connStateSub = device.connectionState.listen((state) {
         if (state == BluetoothConnectionState.connected) {
-          _stateRef?.setConnectionState(BleConnectionState.connected);
+          _stateRef?.setConnectionState(
+            BleConnectionState.connected,
+            "Connected to SmartBuddy-Key",
+          );
         } else if (state == BluetoothConnectionState.disconnected) {
           _cleanupConnection();
-          _stateRef?.setConnectionState(BleConnectionState.disconnected);
+          _stateRef?.setConnectionState(
+            BleConnectionState.disconnected,
+            "Disconnected — tap Scan & Pair",
+          );
         }
       });
 
@@ -105,7 +209,14 @@ class BleService {
         }
       }
 
-      _stateRef?.setConnectionState(BleConnectionState.connected);
+      if (cmdChar == null) {
+        throw Exception("SmartBuddy GATT service not found");
+      }
+
+      _stateRef?.setConnectionState(
+        BleConnectionState.connected,
+        "Connected & Ready!",
+      );
       debugPrint("[BLE] Connected & GATT characteristics discovered.");
 
       // Sync initial clock time
@@ -113,7 +224,10 @@ class BleService {
     } catch (e) {
       debugPrint("[BLE] Connection failed: $e");
       _cleanupConnection();
-      _stateRef?.setConnectionState(BleConnectionState.disconnected);
+      _stateRef?.setConnectionState(
+        BleConnectionState.disconnected,
+        "Connect failed — tap Reset BLE",
+      );
     }
   }
 

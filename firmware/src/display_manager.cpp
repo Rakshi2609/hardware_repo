@@ -161,8 +161,13 @@ void DisplayManager::renderStatusBar() {
     // Top separator
     display.drawFastHLine(0, 9, 128, SSD1306_WHITE);
 
-    // Bluetooth status icon
+    // Bluetooth status indicator (solid icon if connected, blinking dot while advertising)
     if (bleConnected) {
+        display.drawBitmap(2, 1, ICON_BLE, 5, 7, SSD1306_WHITE);
+        display.setTextSize(1);
+        display.setCursor(9, 1);
+        display.print(F("*"));
+    } else if ((millis() / 500) % 2 == 0) {
         display.drawBitmap(2, 1, ICON_BLE, 5, 7, SSD1306_WHITE);
     }
 

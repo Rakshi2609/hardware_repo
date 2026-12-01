@@ -21,8 +21,12 @@ static bool hexNibble(char c, uint8_t& out) {
 void BleManager::init() {
     BLEDevice::init(BLE_DEVICE_NAME);
 
-    // Set BLE TX power to low/medium to save battery & eliminate heat
+    // Set BLE TX power (max in bench test mode, low/medium on battery keychain)
+#ifdef TEST_OLED_ONLY
+    esp_ble_tx_power_set(ESP_BLE_PWR_TYPE_DEFAULT, ESP_PWR_LVL_P9);
+#else
     esp_ble_tx_power_set(ESP_BLE_PWR_TYPE_DEFAULT, ESP_PWR_LVL_N0);
+#endif
 
     pServer = BLEDevice::createServer();
     pServer->setCallbacks(this);
@@ -85,6 +89,9 @@ void BleManager::onWrite(BLECharacteristic* pCharacteristic) {
     if (pCharacteristic == pCmdChar) {
         String rxValue = pCharacteristic->getValue().c_str();
         if (rxValue.length() > 0) {
+            if (!rxValue.startsWith("TIME:") && !rxValue.startsWith("AUTO:")) {
+                setAutoDemoEnabled(false);
+            }
             handleCommand(rxValue);
         }
     } else if (pCharacteristic == pDataChar) {
@@ -190,6 +197,16 @@ void BleManager::handleCommand(const String& cmd) {
         } else if (act == "SLEEP") {
             enterDeepSleep();
         }
+    } else if (cmd == "CMD:RESET" || cmd == "CMD:REBOOT") {
+        Serial.println(F("[SYSTEM] Reset requested via command. Rebooting..."));
+        displayManager.showNudge("REBOOTING...");
+        displayManager.update();
+        delay(400);
+        ESP.restart();
+    } else if (cmd == "CMD:BLERESET") {
+        Serial.println(F("[BLE] Restarting BLE advertising..."));
+        BLEDevice::startAdvertising();
+        displayManager.showNudge("BLE RESET OK");
     } else if (cmd.startsWith("NUDGE:")) {
         // Format: NUDGE:<message>
         String msg = cmd.substring(6);

@@ -30,7 +30,8 @@ static const size_t MAGIC_8_COUNT = sizeof(MAGIC_8_BALL_ANSWERS) / sizeof(MAGIC_
 
 void InputHandler::init() {
 #if defined(TEST_OLED_ONLY) || (PIN_TOUCH < 0) || (PIN_SHAKE < 0)
-    Serial.println(F("[INPUT] Dummy mode active (auto-demo + Serial commands: next, pet, shake, nudge <msg>)."));
+    pinMode(0, INPUT_PULLUP); // Onboard BOOT button on ESP32 DevKit V1
+    Serial.println(F("[INPUT] Bench test mode: BOOT btn (tap=next, hold 1.5s=reset) + Serial cmds."));
     lastTouchState = false;
     lastShakeState = HIGH;
 #else
@@ -80,8 +81,29 @@ void InputHandler::update() {
     uint32_t now = millis();
 
 #if defined(TEST_OLED_ONLY) || (PIN_TOUCH < 0) || (PIN_SHAKE < 0)
-    // Dummy mode: accept Serial test/bridge commands & optionally auto-cycle every 5s
+    // Bench test mode: onboard BOOT button (GPIO 0, active LOW) + Serial cmds + 5s auto-cycle
     static uint32_t lastAutoCycle = 0;
+    static bool lastBootPressed = false;
+    static uint32_t bootPressStart = 0;
+    static bool bootLongFired = false;
+
+    bool bootPressed = (digitalRead(0) == LOW);
+    if (bootPressed && !lastBootPressed) {
+        bootPressStart = now;
+        bootLongFired = false;
+    } else if (bootPressed && !bootLongFired && (now - bootPressStart >= 1500)) {
+        bootLongFired = true;
+        Serial.println(F("[INPUT] BOOT hold -> Resetting ESP32 & BLE!"));
+        displayManager.showNudge("RESETTING...");
+        displayManager.update();
+        delay(400);
+        ESP.restart();
+    } else if (!bootPressed && lastBootPressed && !bootLongFired && (now - bootPressStart >= 30)) {
+        lastAutoCycle = now;
+        handleSingleTap();
+    }
+    lastBootPressed = bootPressed;
+
     while (Serial.available()) {
         String cmd = Serial.readStringUntil('\n');
         cmd.trim();
