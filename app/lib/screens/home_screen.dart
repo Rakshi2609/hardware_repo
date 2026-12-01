@@ -456,7 +456,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(10),
                       borderSide: const BorderSide(color: Color(0xFFFF4D6D)),
                     ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
