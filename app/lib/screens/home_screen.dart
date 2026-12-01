@@ -16,6 +16,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _nudgeController = TextEditingController();
+  final TextEditingController _trackController = TextEditingController();
+  final TextEditingController _artistController = TextEditingController();
   bool _notificationPermissionGranted = false;
 
   @override
@@ -37,6 +39,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _nudgeController.dispose();
+    _trackController.dispose();
+    _artistController.dispose();
     super.dispose();
   }
 
@@ -94,6 +98,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // 2. Battery & Quick Mood Selector
             _buildMoodAndBatteryRow(state),
+            const SizedBox(height: 16),
+
+            // 2b. OLED Home Screen & Auto-Cycle Timeout Selector
+            _buildScreenAndTimeoutCard(state),
             const SizedBox(height: 16),
 
             // 3. Spotify Bridge Card
@@ -262,15 +270,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
         // Quick Mood Chips
         Expanded(
-          flex: 6,
+          flex: 7,
           child: GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _moodButton("HAPPY", "😊", state),
                 _moodButton("SAD", "🥺", state),
                 _moodButton("LONELY", "🌧️", state),
+                _moodButton("SLEEPY", "😴", state),
               ],
             ),
           ),
@@ -284,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return GestureDetector(
       onTap: () {
         state.setMood(moodName);
-        BleService().sendReaction(moodName == "HAPPY" ? "WIN" : (moodName == "SAD" ? "LOSE" : "THINK"));
+        BleService().sendMood(moodName);
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -309,6 +318,103 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildScreenAndTimeoutCard(KeychainState state) {
+    const screens = [
+      ("CLOCK", "🕒 Clock"),
+      ("WEATHER", "☀️ Weather"),
+      ("SPOTIFY", "🎵 Spotify"),
+      ("PET", "🐾 Pet"),
+      ("ANIM", "🎞️ GIF"),
+    ];
+    const timeouts = [
+      (0, "Locked"),
+      (5000, "5s"),
+      (10000, "10s"),
+      (15000, "15s"),
+      (30000, "30s"),
+    ];
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.tv, color: Color(0xFF00F5D4), size: 18),
+              SizedBox(width: 8),
+              Text(
+                "OLED Screen & Auto-Cycle Timeout",
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: screens.map((s) {
+              final selected = state.activeScreen == s.$1;
+              return GestureDetector(
+                onTap: () => BleService().selectScreen(s.$1),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: selected ? const Color(0xFF00F5D4).withOpacity(0.18) : const Color(0xFF0A0C10),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: selected ? const Color(0xFF00F5D4) : const Color(0xFF1F2430),
+                    ),
+                  ),
+                  child: Text(
+                    s.$2,
+                    style: TextStyle(
+                      color: selected ? const Color(0xFF00F5D4) : const Color(0xFFCCD6F6),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            "Screen Auto-Cycle Timeout:",
+            style: TextStyle(color: Color(0xFF8892B0), fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: timeouts.map((t) {
+              final selected = state.autoCycleMs == t.$1;
+              return GestureDetector(
+                onTap: () => BleService().setAutoCycleMs(t.$1),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: selected ? const Color(0xFF70EE9C).withOpacity(0.18) : const Color(0xFF0A0C10),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: selected ? const Color(0xFF70EE9C) : const Color(0xFF1F2430),
+                    ),
+                  ),
+                  child: Text(
+                    t.$2,
+                    style: TextStyle(
+                      color: selected ? const Color(0xFF70EE9C) : const Color(0xFF8892B0),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
@@ -354,12 +460,21 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Row(
               children: [
-                Icon(
-                  state.isPlaying ? Icons.play_circle_fill : Icons.pause_circle_filled,
-                  color: const Color(0xFF1DB954),
-                  size: 32,
+                IconButton(
+                  onPressed: () {
+                    SpotifyListener().simulateTrack(
+                      state.nowPlayingTrack,
+                      state.nowPlayingArtist,
+                      !state.isPlaying,
+                    );
+                  },
+                  icon: Icon(
+                    state.isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
+                    color: const Color(0xFF1DB954),
+                    size: 32,
+                  ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,10 +498,73 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _trackController,
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  decoration: InputDecoration(
+                    hintText: "Track name...",
+                    hintStyle: const TextStyle(color: Color(0xFF5A647E), fontSize: 12),
+                    filled: true,
+                    fillColor: const Color(0xFF0A0C10),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFF1F2430)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _artistController,
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  decoration: InputDecoration(
+                    hintText: "Artist...",
+                    hintStyle: const TextStyle(color: Color(0xFF5A647E), fontSize: 12),
+                    filled: true,
+                    fillColor: const Color(0xFF0A0C10),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFF1F2430)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1DB954),
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                onPressed: () {
+                  final track = _trackController.text.trim();
+                  final artist = _artistController.text.trim();
+                  if (track.isNotEmpty) {
+                    SpotifyListener().simulateTrack(
+                      track,
+                      artist.isNotEmpty ? artist : "Spotify",
+                      true,
+                    );
+                    _trackController.clear();
+                    _artistController.clear();
+                  }
+                },
+                child: const Text("Send", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           // Test buttons for instant manual sync
           Row(
             children: [
-              const Text("Test Sync:", style: TextStyle(color: Color(0xFF8892B0), fontSize: 11)),
+              const Text("Presets:", style: TextStyle(color: Color(0xFF8892B0), fontSize: 11)),
               const SizedBox(width: 8),
               _trackChip("Starboy", "The Weeknd"),
               const SizedBox(width: 6),

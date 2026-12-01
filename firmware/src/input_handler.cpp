@@ -10,10 +10,22 @@ extern void resetInactivityTimer();
 extern void enterDeepSleep();
 
 static bool autoDemoEnabled = true;
+static uint32_t autoCycleIntervalMs = 5000;
 
 void setAutoDemoEnabled(bool enabled) {
     autoDemoEnabled = enabled;
-    Serial.printf("[DEMO] Auto-cycle %s\n", enabled ? "ON" : "OFF");
+    Serial.printf("[DEMO] Auto-cycle %s (%u ms)\n", enabled ? "ON" : "OFF", (unsigned)autoCycleIntervalMs);
+}
+
+void setAutoCycleIntervalMs(uint32_t intervalMs) {
+    if (intervalMs == 0) {
+        autoDemoEnabled = false;
+        Serial.println(F("[DEMO] Auto-cycle locked (OFF)"));
+    } else {
+        autoCycleIntervalMs = intervalMs;
+        autoDemoEnabled = true;
+        Serial.printf("[DEMO] Auto-cycle interval set to %u ms\n", (unsigned)autoCycleIntervalMs);
+    }
 }
 
 static const char* MAGIC_8_BALL_ANSWERS[] = {
@@ -123,7 +135,7 @@ void InputHandler::update() {
             }
         }
     }
-    if (autoDemoEnabled && (now - lastAutoCycle >= 5000)) {
+    if (autoDemoEnabled && autoCycleIntervalMs > 0 && (now - lastAutoCycle >= autoCycleIntervalMs)) {
         lastAutoCycle = now;
         displayManager.nextScreen();
     }

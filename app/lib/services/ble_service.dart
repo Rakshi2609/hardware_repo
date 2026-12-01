@@ -309,6 +309,22 @@ class BleService {
     await sendCommand("REACT:$reaction");
   }
 
+  Future<void> sendMood(String mood) async {
+    _stateRef?.setMood(mood);
+    _stateRef?.setScreen("PET");
+    await sendCommand("MOOD:$mood");
+  }
+
+  Future<void> selectScreen(String screen) async {
+    _stateRef?.setScreen(screen);
+    await sendCommand("SCREEN:$screen");
+  }
+
+  Future<void> setAutoCycleMs(int ms) async {
+    _stateRef?.setAutoCycleMs(ms);
+    await sendCommand("CYCLE:$ms");
+  }
+
   Future<void> sendNudge(String message) async {
     await sendCommand("NUDGE:$message");
   }

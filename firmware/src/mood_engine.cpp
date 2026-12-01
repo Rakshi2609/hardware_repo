@@ -51,6 +51,7 @@ void MoodEngine::setMood(MoodState state, uint32_t temporaryDurationMs) {
     } else {
         temporaryMoodActive = false;
         baselineMood = state;
+        resetInactivity();
     }
 }
 
@@ -66,7 +67,7 @@ void MoodEngine::update() {
         return;
     }
 
-    // Auto mood decay calculation based on idle time
+    // Auto mood decay calculation only shifts down after long idle periods
     uint32_t idleMs = now - lastInteractionMs;
     if (idleMs >= DECAY_SAD_MS) {
         baselineMood = MOOD_SAD;
@@ -74,8 +75,6 @@ void MoodEngine::update() {
         baselineMood = MOOD_LONELY;
     } else if (idleMs >= DECAY_SLEEPY_MS) {
         baselineMood = MOOD_SLEEPY;
-    } else {
-        baselineMood = MOOD_NORMAL;
     }
 
     currentMood = baselineMood;

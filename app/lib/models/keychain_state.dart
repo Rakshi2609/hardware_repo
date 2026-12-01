@@ -13,6 +13,7 @@ class KeychainState extends ChangeNotifier {
   int _batteryPercent = 95;
   String _currentMood = "HAPPY";
   String _activeScreen = "CLOCK";
+  int _autoCycleMs = 5000;
   String _nowPlayingTrack = "Idle";
   String _nowPlayingArtist = "No artist";
   bool _isPlaying = false;
@@ -31,6 +32,7 @@ class KeychainState extends ChangeNotifier {
   int get batteryPercent => _batteryPercent;
   String get currentMood => _currentMood;
   String get activeScreen => _activeScreen;
+  int get autoCycleMs => _autoCycleMs;
   String get nowPlayingTrack => _nowPlayingTrack;
   String get nowPlayingArtist => _nowPlayingArtist;
   bool get isPlaying => _isPlaying;
@@ -69,6 +71,11 @@ class KeychainState extends ChangeNotifier {
 
   void setScreen(String screen) {
     _activeScreen = screen;
+    notifyListeners();
+  }
+
+  void setAutoCycleMs(int ms) {
+    _autoCycleMs = ms;
     notifyListeners();
   }
 

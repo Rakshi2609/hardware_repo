@@ -10,6 +10,7 @@ BleManager bleManager;
 extern void resetInactivityTimer();
 extern void enterDeepSleep();
 extern void setAutoDemoEnabled(bool enabled);
+extern void setAutoCycleIntervalMs(uint32_t intervalMs);
 
 static bool hexNibble(char c, uint8_t& out) {
     if (c >= '0' && c <= '9') { out = c - '0'; return true; }
@@ -89,7 +90,7 @@ void BleManager::onWrite(BLECharacteristic* pCharacteristic) {
     if (pCharacteristic == pCmdChar) {
         String rxValue = pCharacteristic->getValue().c_str();
         if (rxValue.length() > 0) {
-            if (!rxValue.startsWith("TIME:") && !rxValue.startsWith("AUTO:")) {
+            if (!rxValue.startsWith("TIME:") && !rxValue.startsWith("AUTO:") && !rxValue.startsWith("CYCLE:")) {
                 setAutoDemoEnabled(false);
             }
             handleCommand(rxValue);
@@ -176,6 +177,9 @@ void BleManager::handleCommand(const String& cmd) {
     } else if (cmd.startsWith("AUTO:")) {
         String en = cmd.substring(5);
         setAutoDemoEnabled(en == "ON" || en == "1");
+    } else if (cmd.startsWith("CYCLE:")) {
+        uint32_t ms = cmd.substring(6).toInt();
+        setAutoCycleIntervalMs(ms);
     } else if (cmd.startsWith("SIM:")) {
         String act = cmd.substring(4);
         if (act == "TAP") {

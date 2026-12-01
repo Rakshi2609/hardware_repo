@@ -35,7 +35,6 @@ jobs:
           cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
           flutter create --platforms=android --org com.smartbuddy --project-name smart_buddy_app .
           cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          # Ensure minSdk >= 23 for flutter_blue_plus & notification_listener_service
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle || true
           sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle || true
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle.kts || true
@@ -44,13 +43,38 @@ jobs:
         working-directory: app
         run: flutter pub get
 
-      - name: Build Release APK
+      - name: Build Play-Protect-Friendly Sideload APK
         working-directory: app
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release
+          mkdir -p dist-apks
+          cp build/app/outputs/flutter-apk/app-release.apk dist-apks/app-release-sideload.apk
 
-      - name: Upload APK Artifact
+      - name: Build Spotify Notification-Listener APK
+        working-directory: app
+        run: |
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          svc = """        <service
+            android:name="notification.listener.service.NotificationListener"
+            android:label="Smart Buddy Spotify Bridge"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+"""
+          s = s.replace("<meta-data", svc + "        <meta-data", 1)
+          open(p, "w").write(s)
+          '
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk dist-apks/app-release-spotify-listener.apk
+
+      - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: smart-buddy-app-release
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          name: smart-buddy-app-v102
+          path: app/dist-apks/*.apk
           retention-days: 30
