@@ -1,0 +1,492 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/keychain_state.dart';
+import '../services/ble_service.dart';
+import '../services/spotify_listener.dart';
+import '../services/weather_service.dart';
+import '../widgets/glass_card.dart';
+import '../widgets/virtual_oled_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _nudgeController = TextEditingController();
+  bool _notificationPermissionGranted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkPermissions();
+  }
+
+  Future<void> _checkPermissions() async {
+    bool granted = await SpotifyListener().checkPermission();
+    setState(() {
+      _notificationPermissionGranted = granted;
+    });
+    if (granted) {
+      SpotifyListener().startListening();
+    }
+  }
+
+  @override
+  void dispose() {
+    _nudgeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = Provider.of<KeychainState>(context);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF0B0D10),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF00F5D4).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.key, color: Color(0xFF00F5D4), size: 20),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              "Smart Buddy",
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          _buildConnectionPill(state),
+          const SizedBox(width: 14),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. Virtual Keychain OLED Canvas Preview
+            Center(
+              child: VirtualOledScreen(state: state, scale: 2.3),
+            ),
+            const SizedBox(height: 18),
+
+            // 2. Battery & Quick Mood Selector
+            _buildMoodAndBatteryRow(state),
+            const SizedBox(height: 16),
+
+            // 3. Spotify Bridge Card
+            _buildSpotifyBridgeCard(state),
+            const SizedBox(height: 16),
+
+            // 4. Weather Sync Card
+            _buildWeatherSyncCard(state),
+            const SizedBox(height: 16),
+
+            // 5. Send a Secret Nudge Card
+            _buildSendNudgeCard(state),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConnectionPill(KeychainState state) {
+    Color pillColor;
+    String label;
+    IconData icon;
+
+    switch (state.connectionState) {
+      case BleConnectionState.connected:
+        pillColor = const Color(0xFF70EE9C);
+        label = "Connected";
+        icon = Icons.bluetooth_connected;
+        break;
+      case BleConnectionState.connecting:
+        pillColor = const Color(0xFFFFB703);
+        label = "Connecting...";
+        icon = Icons.bluetooth_searching;
+        break;
+      case BleConnectionState.scanning:
+        pillColor = const Color(0xFF00BBF9);
+        label = "Scanning...";
+        icon = Icons.radar;
+        break;
+      case BleConnectionState.disconnected:
+      default:
+        pillColor = const Color(0xFFFF4D6D);
+        label = "Scan & Pair";
+        icon = Icons.bluetooth;
+        break;
+    }
+
+    return GestureDetector(
+      onTap: () {
+        if (state.isConnected) {
+          BleService().disconnect();
+        } else {
+          BleService().startScan();
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: pillColor.withOpacity(0.14),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: pillColor.withOpacity(0.5), width: 1.2),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: pillColor, size: 14),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: pillColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMoodAndBatteryRow(KeychainState state) {
+    return Row(
+      children: [
+        // Battery Indicator Pill
+        Expanded(
+          flex: 4,
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(
+                  state.batteryPercent > 20 ? Icons.battery_charging_full : Icons.battery_alert,
+                  color: state.batteryPercent > 20 ? const Color(0xFF70EE9C) : const Color(0xFFFF4D6D),
+                  size: 22,
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "BATTERY",
+                      style: TextStyle(color: Color(0xFF8892B0), fontSize: 10, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      "${state.batteryPercent}%",
+                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+
+        // Quick Mood Chips
+        Expanded(
+          flex: 6,
+          child: GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _moodButton("HAPPY", "😊", state),
+                _moodButton("SAD", "🥺", state),
+                _moodButton("LONELY", "🌧️", state),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _moodButton(String moodName, String emoji, KeychainState state) {
+    bool isSelected = state.currentMood == moodName;
+    return GestureDetector(
+      onTap: () {
+        state.setMood(moodName);
+        BleService().sendReaction(moodName == "HAPPY" ? "WIN" : (moodName == "SAD" ? "LOSE" : "THINK"));
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF00F5D4).withOpacity(0.2) : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF00F5D4) : Colors.transparent,
+            width: 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 16)),
+            Text(
+              moodName,
+              style: TextStyle(
+                color: isSelected ? const Color(0xFF00F5D4) : const Color(0xFF8892B0),
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSpotifyBridgeCard(KeychainState state) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1DB954).withOpacity(0.18),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.music_note, color: Color(0xFF1DB954), size: 18),
+              ),
+              const SizedBox(width: 10),
+              const Text(
+                "Spotify Now Playing Bridge",
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+              const Spacer(),
+              if (!_notificationPermissionGranted)
+                TextButton(
+                  onPressed: () async {
+                    await SpotifyListener().requestPermission();
+                    _checkPermissions();
+                  },
+                  child: const Text("Grant Access", style: TextStyle(color: Color(0xFF00F5D4), fontSize: 12)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0A0C10),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFF1F2430)),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  state.isPlaying ? Icons.play_circle_fill : Icons.pause_circle_filled,
+                  color: const Color(0xFF1DB954),
+                  size: 32,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        state.nowPlayingTrack,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                      ),
+                      Text(
+                        state.nowPlayingArtist,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFF8892B0), fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Test buttons for instant manual sync
+          Row(
+            children: [
+              const Text("Test Sync:", style: TextStyle(color: Color(0xFF8892B0), fontSize: 11)),
+              const SizedBox(width: 8),
+              _trackChip("Starboy", "The Weeknd"),
+              const SizedBox(width: 6),
+              _trackChip("Levitating", "Dua Lipa"),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _trackChip(String track, String artist) {
+    return GestureDetector(
+      onTap: () {
+        SpotifyListener().simulateTrack(track, artist, true);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1B202E),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFF2C344A)),
+        ),
+        child: Text(
+          track,
+          style: const TextStyle(color: Color(0xFFCCD6F6), fontSize: 11),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWeatherSyncCard(KeychainState state) {
+    return GlassCard(
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFB703).withOpacity(0.18),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.wb_sunny_rounded, color: Color(0xFFFFB703), size: 24),
+          ),
+          const SizedBox(width: 14),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Open-Meteo Weather",
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                "${state.temperature}°C • ${state.weatherCondition}",
+                style: const TextStyle(color: Color(0xFF00F5D4), fontWeight: FontWeight.w600, fontSize: 13),
+              ),
+            ],
+          ),
+          const Spacer(),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF00F5D4).withOpacity(0.15),
+              foregroundColor: const Color(0xFF00F5D4),
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: const BorderSide(color: Color(0xFF00F5D4), width: 1),
+              ),
+            ),
+            onPressed: () async {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Syncing weather via Open-Meteo..."), duration: Duration(seconds: 1)),
+              );
+              await WeatherService().syncWeather();
+            },
+            icon: const Icon(Icons.sync, size: 16),
+            label: const Text("Sync", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSendNudgeCard(KeychainState state) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.favorite, color: Color(0xFFFF4D6D), size: 18),
+              SizedBox(width: 8),
+              Text(
+                "Send a Secret Friend Nudge",
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _nudgeController,
+                  maxLength: 32,
+                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  decoration: InputDecoration(
+                    counterText: "",
+                    hintText: "E.g. Thinking of you! 💖",
+                    hintStyle: const TextStyle(color: Color(0xFF5A647E), fontSize: 13),
+                    filled: true,
+                    fillColor: const Color(0xFF0A0C10),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFF1F2430)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFFFF4D6D)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFF4D6D),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () {
+                  String text = _nudgeController.text.trim();
+                  if (text.isNotEmpty) {
+                    BleService().sendNudge(text);
+                    _nudgeController.clear();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Nudge sent: \"$text\""),
+                        backgroundColor: const Color(0xFFFF4D6D),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  }
+                },
+                child: const Text("Buzz", style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

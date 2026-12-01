@@ -1,0 +1,1063 @@
+/* ==========================================================================
+   Smart Buddy Keychain — Simulator & Companion App Stylesheet
+   Dark OLED Aesthetics (#0B0D10, #131822, #00F5D4, #70EE9C, #FF4D6D)
+   ========================================================================== */
+
+:root {
+  --bg-pitch: #0B0D10;
+  --bg-card: rgba(19, 24, 34, 0.78);
+  --bg-card-border: rgba(0, 245, 212, 0.16);
+  --cyan-accent: #00F5D4;
+  --mint-accent: #70EE9C;
+  --blue-accent: #00BBF9;
+  --amber-accent: #FFB703;
+  --coral-accent: #FF4D6D;
+  --text-muted: #8892B0;
+  --text-dim: #5A647E;
+  --text-bright: #F8F9FA;
+  --oled-blue: #00E5FF;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: var(--bg-pitch);
+  color: var(--text-bright);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Header */
+.app-header {
+  background: rgba(14, 18, 25, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 28px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.logo-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  font-size: 28px;
+  background: rgba(0, 245, 212, 0.12);
+  border: 1px solid rgba(0, 245, 212, 0.3);
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+
+.app-header h1 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  background: linear-gradient(135deg, #FFF, var(--cyan-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.header-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.badge span {
+  color: var(--text-muted);
+}
+
+.badge-cpu { border-color: rgba(0, 245, 212, 0.3); color: var(--cyan-accent); }
+.badge-wifi { color: #8892B0; }
+.badge-ble { border-color: rgba(0, 187, 249, 0.4); color: var(--blue-accent); }
+.badge-sleep { border-color: rgba(255, 183, 3, 0.4); color: var(--amber-accent); }
+
+/* Main Layout */
+.main-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  flex: 1;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .main-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title h2 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.status-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.status-indicator.live {
+  background: var(--mint-accent);
+  box-shadow: 0 0 10px var(--mint-accent);
+}
+
+/* ==========================================================================
+   LEFT: ESP32-C3 SuperMini Hardware Keychain Mockup
+   ========================================================================== */
+.keychain-body {
+  background: radial-gradient(circle at 50% 20%, #1A2130, #0E121A);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 36px;
+  padding: 36px 28px 28px;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8),
+              inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.1s ease;
+}
+
+.keychain-body.shaking {
+  animation: shakeKey 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shakeKey {
+  10%, 90% { transform: translate3d(-3px, 2px, 0) rotate(-1.5deg); }
+  20%, 80% { transform: translate3d(4px, -2px, 0) rotate(2deg); }
+  30%, 50%, 70% { transform: translate3d(-6px, 1px, 0) rotate(-3deg); }
+  40%, 60% { transform: translate3d(6px, -1px, 0) rotate(3deg); }
+}
+
+.keychain-loop {
+  width: 24px;
+  height: 24px;
+  border: 4px solid #364156;
+  border-radius: 50%;
+  position: absolute;
+  top: -14px;
+  background: #0B0D10;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.6);
+}
+
+.keychain-brand {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #4A5568;
+  margin-bottom: 14px;
+}
+
+/* 0.96" OLED Screen */
+.oled-container {
+  background: #050709;
+  padding: 10px;
+  border-radius: 14px;
+  border: 2px solid #232B3B;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.9), 0 4px 18px rgba(0,0,0,0.5);
+  width: 100%;
+  max-width: 320px;
+}
+
+.oled-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 128 / 64;
+  background: #000;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#oledCanvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+.oled-glare {
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+.sleep-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--amber-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.sleep-overlay.active {
+  opacity: 1;
+}
+
+.sleep-overlay span {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.sleep-overlay small {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Hardware Touch & Shake Buttons */
+.hw-controls {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.sensor-unit {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sensor-btn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #181F2C;
+  color: #FFF;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.sensor-btn:hover {
+  background: #202A3B;
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+.sensor-btn:active, .sensor-btn.active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+}
+
+.touch-btn:active, .touch-btn.active {
+  border-color: var(--cyan-accent);
+  background: rgba(0, 245, 212, 0.18);
+}
+
+.shake-btn:active, .shake-btn.active {
+  border-color: var(--coral-accent);
+  background: rgba(255, 77, 109, 0.18);
+}
+
+.sensor-icon { font-size: 20px; }
+.sensor-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+.sensor-hint {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 6px;
+  line-height: 1.3;
+}
+
+/* Haptic Visualizer */
+.haptic-visualizer {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
+}
+
+.motor-core {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4A5568;
+  transition: background 0.2s;
+}
+
+.haptic-visualizer.vibrating .motor-core {
+  background: var(--coral-accent);
+  box-shadow: 0 0 12px var(--coral-accent);
+  animation: motorPulse 0.1s infinite alternate;
+}
+
+@keyframes motorPulse {
+  from { transform: scale(0.9); }
+  to { transform: scale(1.15); }
+}
+
+.haptic-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Telemetry Card */
+.telemetry-card {
+  margin-top: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--bg-card-border);
+  border-radius: 18px;
+  padding: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.telemetry-card h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.telemetry-item {
+  background: rgba(11, 13, 16, 0.6);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.tel-label { font-size: 10px; color: var(--text-dim); }
+.tel-val { font-size: 12px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--cyan-accent); margin-top: 2px; }
+.val-good { color: var(--mint-accent); }
+
+/* Serial Monitor */
+.serial-monitor {
+  margin-top: 18px;
+  background: #080A0E;
+  border: 1px solid #1A2130;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.serial-header {
+  background: #10141D;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1A2130;
+}
+
+.clear-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 11px;
+  cursor: pointer;
+}
+.clear-btn:hover { color: #FFF; }
+
+.serial-logs {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #70EE9C;
+  padding: 12px;
+  height: 140px;
+  overflow-y: auto;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+
+.serial-logs div { word-break: break-all; }
+.log-err { color: #FF4D6D; }
+.log-cmd { color: #00F5D4; }
+
+/* ==========================================================================
+   RIGHT: Flutter Companion Mobile App Replica
+   ========================================================================== */
+.phone-frame {
+  background: #000;
+  border: 8px solid #202738;
+  border-radius: 44px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.1);
+  overflow: hidden;
+  max-width: 420px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.phone-notch {
+  width: 140px;
+  height: 22px;
+  background: #202738;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+  z-index: 50;
+}
+
+.phone-screen {
+  background: var(--bg-pitch);
+  min-height: 680px;
+  display: flex;
+  flex-direction: column;
+  padding-top: 26px;
+}
+
+.phone-app-bar {
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.app-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-bar-icon { font-size: 18px; }
+.app-bar-title { font-size: 16px; font-weight: 700; color: #FFF; }
+
+.ble-pill {
+  background: rgba(255, 77, 109, 0.15);
+  border: 1px solid rgba(255, 77, 109, 0.4);
+  color: var(--coral-accent);
+  padding: 5px 12px;
+  border-radius: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.ble-pill.connected {
+  background: rgba(112, 238, 156, 0.15);
+  border-color: rgba(112, 238, 156, 0.4);
+  color: var(--mint-accent);
+}
+
+.ble-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.app-content {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  max-height: 560px;
+}
+
+.tab-pane {
+  display: none;
+}
+.tab-pane.active {
+  display: block;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Flutter Glassmorphic Card */
+.flutter-card {
+  background: var(--bg-card);
+  border: 1px solid var(--bg-card-border);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFF;
+  flex: 1;
+}
+
+.card-status {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+.card-status.active { color: var(--mint-accent); }
+
+.spotify-color { color: #1DB954; }
+.weather-color { color: #FFB703; }
+.nudge-color { color: #FF4D6D; }
+
+/* Virtual OLED Preview */
+.virtual-preview-card {
+  background: #080B10;
+  border: 1px solid rgba(0, 245, 212, 0.25);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.preview-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.preview-badge {
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(0, 245, 212, 0.15);
+  color: var(--cyan-accent);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.virtual-oled-wrap {
+  width: 256px;
+  height: 128px;
+  background: #000;
+  border: 2px solid #1E2638;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#virtualOledCanvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+/* Status Row: Battery + Mood Chips */
+.status-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.battery-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--bg-card-border);
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 4;
+}
+
+.battery-icon { font-size: 20px; }
+.tile-caption { font-size: 9px; font-weight: 700; color: var(--text-dim); }
+.tile-value { font-size: 15px; font-weight: 800; color: #FFF; font-family: 'JetBrains Mono', monospace; }
+
+.mood-chips {
+  flex: 6;
+  display: flex;
+  gap: 6px;
+}
+
+.mood-chip {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 2px;
+  transition: all 0.15s;
+}
+
+.mood-chip.active {
+  background: rgba(0, 245, 212, 0.18);
+  border-color: var(--cyan-accent);
+  color: var(--cyan-accent);
+}
+
+/* Spotify Box */
+.spotify-track-box {
+  background: #07090D;
+  border: 1px solid #1C2333;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.track-play-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1DB954;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.track-info { overflow: hidden; }
+.track-title { font-size: 13px; font-weight: 700; color: #FFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-artist { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.test-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip-label { font-size: 10px; color: var(--text-dim); }
+
+.test-chip {
+  background: #18202F;
+  border: 1px solid #26324A;
+  color: #CCD6F6;
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.test-chip:hover { border-color: var(--cyan-accent); }
+
+/* Weather Row */
+.weather-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.weather-temp { font-size: 18px; font-weight: 800; color: var(--cyan-accent); font-family: 'JetBrains Mono', monospace; }
+.weather-cond { font-size: 11px; color: var(--text-muted); }
+
+.action-btn {
+  background: rgba(0, 245, 212, 0.15);
+  border: 1px solid var(--cyan-accent);
+  color: var(--cyan-accent);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.action-btn:hover { background: var(--cyan-accent); color: #000; }
+
+/* Nudge Input Row */
+.nudge-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.nudge-input-row input {
+  flex: 1;
+  background: #080A0E;
+  border: 1px solid #1C2333;
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: #FFF;
+  font-size: 12px;
+  outline: none;
+}
+.nudge-input-row input:focus { border-color: var(--coral-accent); }
+
+.nudge-btn {
+  background: var(--coral-accent);
+  border-color: var(--coral-accent);
+  color: #FFF;
+}
+.nudge-btn:hover { background: #FF2A50; }
+
+/* ==========================================================================
+   TAB 2: GIF Studio
+   ========================================================================== */
+.studio-header {
+  margin-bottom: 12px;
+}
+.studio-header h3 { font-size: 14px; color: #FFF; }
+.studio-header p { font-size: 11px; color: var(--text-muted); }
+
+.studio-preview-card {
+  background: #080B10;
+  border: 1px solid rgba(0, 187, 249, 0.3);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#studioCanvas {
+  width: 256px;
+  height: 128px;
+  background: #000;
+  border-radius: 6px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.frame-controls {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.play-btn {
+  background: #18202F;
+  border: 1px solid #2B3854;
+  color: var(--cyan-accent);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.frame-controls input[type="range"] {
+  flex: 1;
+}
+
+#frameCounter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sample-anim-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.sample-btn {
+  flex: 1;
+  background: #121824;
+  border: 1px solid #232E44;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #CCD6F6;
+  cursor: pointer;
+}
+
+.sample-btn.active {
+  border-color: var(--blue-accent);
+  background: rgba(0, 187, 249, 0.18);
+  color: var(--blue-accent);
+}
+
+.toggle-row, .slider-row, .storage-meter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.progress-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: #151C28;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--mint-accent);
+  border-radius: 3px;
+  transition: width 0.2s;
+}
+
+.upload-fill {
+  background: var(--cyan-accent);
+}
+
+.flash-btn {
+  width: 100%;
+  background: var(--cyan-accent);
+  border-color: var(--cyan-accent);
+  color: #000;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.flash-btn:hover { background: #1AF7DA; }
+
+/* Switch Toggle */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #242E40;
+  transition: .3s;
+  border-radius: 20px;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+input:checked + .slider { background-color: var(--cyan-accent); }
+input:checked + .slider:before { transform: translateX(16px); }
+
+/* ==========================================================================
+   TAB 3: Arcade (Tic-Tac-Toe)
+   ========================================================================== */
+.reaction-banner {
+  background: rgba(0, 245, 212, 0.12);
+  border: 1px solid var(--cyan-accent);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.reaction-emoji { font-size: 24px; }
+.reaction-details { flex: 1; }
+.reaction-label { font-size: 9px; font-weight: 800; color: var(--text-muted); }
+.reaction-code { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: var(--cyan-accent); }
+.gatt-sync-pill {
+  font-size: 9px;
+  font-weight: 800;
+  background: rgba(112, 238, 156, 0.2);
+  color: var(--mint-accent);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.scoreboard {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.score-box {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+}
+.score-label { font-size: 9px; font-weight: 700; color: var(--text-dim); }
+.score-num { font-size: 18px; font-weight: 800; font-family: 'JetBrains Mono', monospace; display: block; margin-top: 2px; }
+.user-score .score-num { color: var(--cyan-accent); }
+.ai-score .score-num { color: var(--coral-accent); }
+
+.game-card {
+  background: var(--bg-card);
+  border: 1px solid var(--bg-card-border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.game-status {
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFF;
+  margin-bottom: 14px;
+}
+
+.ttt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  grid-template-rows: repeat(3, 72px);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cell {
+  background: #080A0E;
+  border: 1.5px solid #232C3E;
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 800;
+  color: #FFF;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s;
+}
+.cell:hover { border-color: var(--cyan-accent); }
+.cell.x-cell { color: var(--cyan-accent); border-color: rgba(0, 245, 212, 0.4); }
+.cell.o-cell { color: var(--coral-accent); border-color: rgba(255, 77, 109, 0.4); }
+
+.reset-game-btn {
+  background: #18202F;
+  border: 1px solid #2B3854;
+  color: #FFF;
+  padding: 8px 16px;
+}
+
+/* Phone Bottom Nav Bar */
+.phone-nav-bar {
+  background: #0C1017;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  padding: 8px 0;
+}
+
+.nav-item {
+  flex: 1;
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--text-dim);
+  transition: color 0.15s;
+}
+
+.nav-item.active {
+  color: var(--cyan-accent);
+}
+
+.nav-icon { font-size: 18px; }
+.nav-label { font-size: 10px; font-weight: 700; }
