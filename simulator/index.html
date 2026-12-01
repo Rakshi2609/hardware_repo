@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Buddy Keychain — Hardware Simulator & Mobile Companion</title>
+  <title>Smart Buddy Keychain — Hardware Controller, Simulator & Demo</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,24 +16,49 @@
         <div class="logo-icon">🔑</div>
         <div>
           <h1>Smart Buddy Keychain</h1>
-          <p class="subtitle">ESP32-C3 SuperMini Hardware Simulator & Flutter Companion App</p>
+          <p class="subtitle">Web OLED Controller (BLE + USB), Hardware Simulator &amp; Interactive Demo</p>
         </div>
       </div>
+
+      <div class="header-controls">
+        <!-- New Feature: Simulation vs Live Hardware Switcher -->
+        <div class="mode-switch" role="group" aria-label="Control Mode">
+          <button class="mode-btn" id="modeSimBtn" data-mode="simulation">🧪 Simulation</button>
+          <button class="mode-btn active" id="modeLiveBtn" data-mode="live">📡 Live OLED</button>
+        </div>
+
+        <!-- Guided Auto Demo Toggle -->
+        <button class="demo-toggle-btn" id="autoDemoBtn">✨ Start Demo</button>
+      </div>
+
       <div class="header-stats">
-        <div class="badge badge-cpu"><span>CPU:</span> 80 MHz</div>
-        <div class="badge badge-wifi"><span>Wi-Fi:</span> OFF</div>
-        <div class="badge badge-ble" id="headerBleBadge"><span>BLE:</span> Advertising</div>
-        <div class="badge badge-sleep" id="sleepTimerBadge">Sleep in: 15s</div>
+        <button class="badge badge-usb" id="usbBridgeBadge" title="Click to reconnect USB Serial">
+          <span>USB:</span> Checking...
+        </button>
+        <button class="badge badge-ble" id="headerBleBtn" title="Pair wirelessly via Web Bluetooth">
+          <span>BLE:</span> Pair Device
+        </button>
+        <div class="badge badge-sleep" id="sleepTimerBadge">Mode: Live</div>
       </div>
     </div>
   </header>
 
   <main class="main-container">
-    <!-- LEFT: ESP32-C3 SuperMini Hardware Simulator -->
+    <!-- LEFT: Hardware Simulator & Direct OLED Control -->
     <section class="device-section">
       <div class="section-title">
-        <h2>Hardware Simulator (ESP32-C3)</h2>
-        <span class="status-indicator live"></span> LIVE
+        <h2>Hardware Mirror &amp; Direct Control</h2>
+        <span class="live-pill"><span class="status-indicator live"></span> <span id="targetLabel">LIVE + SIM</span></span>
+      </div>
+
+      <!-- Direct Screen Switcher -->
+      <div class="screen-bar">
+        <button class="screen-chip active" data-screen="CLOCK">🕒 Clock</button>
+        <button class="screen-chip" data-screen="WEATHER">☀️ Weather</button>
+        <button class="screen-chip" data-screen="SPOTIFY">🎵 Spotify</button>
+        <button class="screen-chip" data-screen="PET">🐾 Pet</button>
+        <button class="screen-chip" data-screen="ANIM">🎞️ Anim</button>
+        <button class="screen-chip auto-cycle-chip active" id="espAutoCycleBtn" title="Toggle 5s auto-cycle on ESP32">🔄 Cycle: ON</button>
       </div>
 
       <!-- Physical Keychain Mockup -->
@@ -55,45 +80,41 @@
 
         <!-- Hardware Controls & Indicators -->
         <div class="hw-controls">
-          <!-- TTP223 Touch Pad -->
           <div class="sensor-unit">
             <button class="sensor-btn touch-btn" id="touchBtn">
               <span class="sensor-icon">👆</span>
               <span class="sensor-label">TOUCH (GPIO 0)</span>
             </button>
-            <div class="sensor-hint">Single Tap: Next Screen<br>Double: Pet • Hold: Sleep</div>
+            <div class="sensor-hint">Tap: Next Screen<br>Double: Pet • Hold: Sleep</div>
           </div>
 
-          <!-- SW-520D Shake Sensor -->
           <div class="sensor-unit">
             <button class="sensor-btn shake-btn" id="shakeBtn">
               <span class="sensor-icon">📳</span>
               <span class="sensor-label">SHAKE (GPIO 1)</span>
             </button>
-            <div class="sensor-hint">Shake: Dizzy / Magic 8-Ball<br>Wakes from Deep Sleep</div>
+            <div class="sensor-hint">Shake: Dizzy / Magic 8-Ball<br>Mirrors to Real OLED</div>
           </div>
         </div>
 
         <!-- Vibration Motor Visualizer -->
         <div class="haptic-visualizer" id="hapticVisualizer">
           <div class="motor-core"></div>
-          <div class="vibe-wave wave-1"></div>
-          <div class="vibe-wave wave-2"></div>
           <span class="haptic-text" id="hapticText">Haptic: Idle</span>
         </div>
       </div>
 
       <!-- Hardware Telemetry Dashboard -->
       <div class="telemetry-card">
-        <h3>ESP32-C3 Telemetry & Constraints</h3>
+        <h3>Hardware Transport &amp; Telemetry</h3>
         <div class="telemetry-grid">
           <div class="telemetry-item">
-            <span class="tel-label">Thermal Budget</span>
-            <span class="tel-val val-good">27.4°C (Cool)</span>
+            <span class="tel-label">Active Board</span>
+            <span class="tel-val val-good">ESP32-D0WD-V3 (OLED 0x3C)</span>
           </div>
           <div class="telemetry-item">
-            <span class="tel-label">Power Mode</span>
-            <span class="tel-val" id="powerModeVal">Active (80MHz)</span>
+            <span class="tel-label">Transport Link</span>
+            <span class="tel-val" id="transportLinkVal">USB + Simulation</span>
           </div>
           <div class="telemetry-item">
             <span class="tel-label">Active Screen</span>
@@ -101,7 +122,7 @@
           </div>
           <div class="telemetry-item">
             <span class="tel-label">Flash Partition</span>
-            <span class="tel-val">LittleFS (2.4 MB)</span>
+            <span class="tel-val">LittleFS (2.16 MB)</span>
           </div>
         </div>
       </div>
@@ -109,21 +130,20 @@
       <!-- Serial Monitor Log -->
       <div class="serial-monitor">
         <div class="serial-header">
-          <span>ESP32-C3 Serial Monitor (115200 baud)</span>
+          <span>ESP32 Serial &amp; GATT Monitor (115200 baud)</span>
           <button class="clear-btn" id="clearSerialBtn">Clear</button>
         </div>
         <div class="serial-logs" id="serialLogs"></div>
       </div>
     </section>
 
-    <!-- RIGHT: Flutter Companion App -->
+    <!-- RIGHT: Companion Mobile App (Web Bluetooth + USB + Demo) -->
     <section class="phone-section">
       <div class="section-title">
-        <h2>Flutter Companion App</h2>
-        <span class="badge badge-platform">Android / iOS</span>
+        <h2>Companion Controller App</h2>
+        <span class="badge badge-platform">Web BLE + USB</span>
       </div>
 
-      <!-- Phone Bezel -->
       <div class="phone-frame">
         <div class="phone-notch"></div>
         <div class="phone-screen">
@@ -135,11 +155,10 @@
             </div>
             <button class="ble-pill" id="blePill">
               <span class="ble-dot"></span>
-              <span id="blePillText">Scan & Pair</span>
+              <span id="blePillText">Pair BLE</span>
             </button>
           </div>
 
-          <!-- App View Content (Tabs) -->
           <div class="app-content">
             <!-- TAB 1: BUDDY (HOME) -->
             <div class="tab-pane active" id="tabBuddy">
@@ -147,7 +166,7 @@
               <div class="virtual-preview-card">
                 <div class="preview-header">
                   <span>Virtual Keychain Preview</span>
-                  <span class="preview-badge">CustomPainter</span>
+                  <span class="preview-badge" id="previewLinkBadge">MIRROR</span>
                 </div>
                 <div class="virtual-oled-wrap">
                   <canvas id="virtualOledCanvas" width="128" height="64"></canvas>
@@ -167,6 +186,7 @@
                   <button class="mood-chip active" data-mood="HAPPY">😊 Happy</button>
                   <button class="mood-chip" data-mood="SAD">🥺 Sad</button>
                   <button class="mood-chip" data-mood="LONELY">🌧️ Lonely</button>
+                  <button class="mood-chip" data-mood="SLEEPY">😴 Sleepy</button>
                 </div>
               </div>
 
@@ -174,8 +194,8 @@
               <div class="flutter-card">
                 <div class="card-header">
                   <span class="card-icon spotify-color">🎵</span>
-                  <span class="card-title">Spotify Now Playing Bridge</span>
-                  <span class="card-status active">Listening</span>
+                  <span class="card-title">Spotify OLED Controller</span>
+                  <button class="mini-btn" id="spotifyPlayToggleBtn">⏯ Play/Pause</button>
                 </div>
                 <div class="spotify-track-box">
                   <div class="track-play-icon" id="spotifyPlayIcon">▶</div>
@@ -184,8 +204,13 @@
                     <div class="track-artist" id="spotifyTrackArtist">The Weeknd</div>
                   </div>
                 </div>
+                <div class="custom-spot-row">
+                  <input type="text" id="customTrackInput" placeholder="Track name...">
+                  <input type="text" id="customArtistInput" placeholder="Artist...">
+                  <button class="mini-btn accent" id="sendCustomSpotBtn">Send</button>
+                </div>
                 <div class="test-chips-row">
-                  <span class="chip-label">Simulate Track:</span>
+                  <span class="chip-label">Quick Presets:</span>
                   <button class="test-chip" data-track="Blinding Lights" data-artist="The Weeknd">Blinding Lights</button>
                   <button class="test-chip" data-track="Levitating" data-artist="Dua Lipa">Levitating</button>
                   <button class="test-chip" data-track="As It Was" data-artist="Harry Styles">As It Was</button>
@@ -201,11 +226,12 @@
                 <div class="weather-row">
                   <div class="weather-info">
                     <div class="weather-temp" id="weatherTempVal">24°C</div>
-                    <div class="weather-cond" id="weatherCondVal">Clear & Sunny</div>
+                    <div class="weather-cond" id="weatherCondVal">Clear &amp; Sunny</div>
                   </div>
-                  <button class="action-btn sync-btn" id="syncWeatherBtn">
-                    🔄 Sync Live
-                  </button>
+                  <div class="weather-btn-group">
+                    <button class="mini-btn" id="syncTimeBtn" title="Sync current time to OLED Clock">🕒 Time</button>
+                    <button class="action-btn sync-btn" id="syncWeatherBtn">🔄 Sync Live</button>
+                  </div>
                 </div>
               </div>
 
@@ -213,7 +239,7 @@
               <div class="flutter-card">
                 <div class="card-header">
                   <span class="card-icon nudge-color">💖</span>
-                  <span class="card-title">Send a Secret Friend Nudge</span>
+                  <span class="card-title">Send a Friend Nudge to OLED</span>
                 </div>
                 <div class="nudge-input-row">
                   <input type="text" id="nudgeInput" placeholder="E.g. Thinking of you! 💖" maxlength="32">
@@ -226,29 +252,33 @@
             <div class="tab-pane" id="tabStudio">
               <div class="studio-header">
                 <h3>1-Bit Animation Encoder</h3>
-                <p>Floyd-Steinberg Dithering to 128x64 Binary Format</p>
+                <p>Convert images/presets to 128x64 .bin &amp; flash to OLED</p>
               </div>
 
               <!-- Preview Canvas -->
               <div class="studio-preview-card">
                 <canvas id="studioCanvas" width="128" height="64"></canvas>
                 <div class="frame-controls">
-                  <button class="play-btn" id="studioPlayBtn">▶</button>
+                  <button class="play-btn" id="studioPlayBtn">⏸</button>
                   <input type="range" id="frameScrubber" min="0" max="15" value="0">
                   <span id="frameCounter">1/16</span>
                 </div>
               </div>
 
-              <!-- Sample Animation Selector -->
+              <!-- Image Picker & Sample Animation Selector -->
               <div class="flutter-card">
                 <div class="card-header">
                   <span class="card-icon">🎞️</span>
-                  <span class="card-title">Select Animation Sample</span>
+                  <span class="card-title">Presets or Custom Image</span>
                 </div>
                 <div class="sample-anim-buttons">
-                  <button class="sample-btn active" data-sample="heart">💖 Pulsing Heart</button>
-                  <button class="sample-btn" data-sample="cat">🐱 Bouncing Kitty</button>
-                  <button class="sample-btn" data-sample="ghost">👻 Dancing Ghost</button>
+                  <button class="sample-btn active" data-sample="heart">💖 Heart</button>
+                  <button class="sample-btn" data-sample="cat">🐱 Kitty</button>
+                  <button class="sample-btn" data-sample="ghost">👻 Ghost</button>
+                </div>
+                <div class="file-upload-row">
+                  <label class="file-pick-label" for="customImageInput">🖼️ Pick Local Photo / PNG / JPG</label>
+                  <input type="file" id="customImageInput" accept="image/*" style="display:none;">
                 </div>
               </div>
 
@@ -275,16 +305,16 @@
               <!-- Flash Storage Meter & Upload Progress -->
               <div class="flutter-card">
                 <div class="storage-meter-row">
-                  <span>LittleFS Storage (~2.4 MB)</span>
-                  <span id="storageText">340 KB / 2,450 KB</span>
+                  <span>LittleFS Storage (~2.16 MB)</span>
+                  <span id="storageText">28 KB / 2,162 KB</span>
                 </div>
                 <div class="progress-bar-wrap">
-                  <div class="progress-fill" id="storageProgress" style="width: 14%;"></div>
+                  <div class="progress-fill" id="storageProgress" style="width: 4%;"></div>
                 </div>
 
                 <div class="upload-progress-wrap" id="uploadProgressWrap" style="display:none;">
                   <div class="storage-meter-row">
-                    <span>Streaming .bin chunks over DATA_CHAR...</span>
+                    <span id="uploadLabel">Streaming .bin to OLED...</span>
                     <span id="uploadPercent">0%</span>
                   </div>
                   <div class="progress-bar-wrap">
@@ -293,24 +323,22 @@
                 </div>
 
                 <button class="action-btn flash-btn" id="flashToKeychainBtn">
-                  ⚡ Flash to Keychain LittleFS
+                  ⚡ Flash &amp; Play on OLED
                 </button>
               </div>
             </div>
 
             <!-- TAB 3: ARCADE (TIC-TAC-TOE) -->
             <div class="tab-pane" id="tabArcade">
-              <!-- Live Reaction Bar -->
               <div class="reaction-banner">
                 <div class="reaction-emoji" id="arcadeReactionEmoji">😊</div>
                 <div class="reaction-details">
                   <div class="reaction-label">KEYCHAIN LIVE REACTION</div>
                   <div class="reaction-code" id="arcadeReactionCode">REACT:NORMAL</div>
                 </div>
-                <div class="gatt-sync-pill">GATT SYNC</div>
+                <div class="gatt-sync-pill">LIVE SYNC</div>
               </div>
 
-              <!-- Scoreboard -->
               <div class="scoreboard">
                 <div class="score-box user-score">
                   <span class="score-label">YOU (X)</span>
@@ -326,7 +354,6 @@
                 </div>
               </div>
 
-              <!-- Game Board -->
               <div class="game-card">
                 <div class="game-status" id="gameStatus">Your Turn (X)</div>
                 <div class="ttt-grid">

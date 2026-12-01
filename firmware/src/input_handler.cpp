@@ -9,6 +9,13 @@ InputHandler inputHandler;
 extern void resetInactivityTimer();
 extern void enterDeepSleep();
 
+static bool autoDemoEnabled = true;
+
+void setAutoDemoEnabled(bool enabled) {
+    autoDemoEnabled = enabled;
+    Serial.printf("[DEMO] Auto-cycle %s\n", enabled ? "ON" : "OFF");
+}
+
 static const char* MAGIC_8_BALL_ANSWERS[] = {
     "YES FOR SURE!",
     "MOST LIKELY",
@@ -73,24 +80,28 @@ void InputHandler::update() {
     uint32_t now = millis();
 
 #if defined(TEST_OLED_ONLY) || (PIN_TOUCH < 0) || (PIN_SHAKE < 0)
-    // Dummy mode: accept Serial test commands & cycle demo screens every 5s
+    // Dummy mode: accept Serial test/bridge commands & optionally auto-cycle every 5s
     static uint32_t lastAutoCycle = 0;
     if (Serial.available()) {
         String cmd = Serial.readStringUntil('\n');
         cmd.trim();
-        resetInactivityTimer();
-        lastAutoCycle = now;
-        if (cmd.equalsIgnoreCase("next")) {
-            handleSingleTap();
-        } else if (cmd.equalsIgnoreCase("pet")) {
-            handleDoubleTap();
-        } else if (cmd.equalsIgnoreCase("shake")) {
-            handleShake();
-        } else if (cmd.startsWith("nudge ")) {
-            displayManager.showNudge(cmd.substring(6));
+        if (cmd.length() > 0) {
+            resetInactivityTimer();
+            lastAutoCycle = now;
+            if (cmd.equalsIgnoreCase("next")) {
+                handleSingleTap();
+            } else if (cmd.equalsIgnoreCase("pet")) {
+                handleDoubleTap();
+            } else if (cmd.equalsIgnoreCase("shake")) {
+                handleShake();
+            } else if (cmd.startsWith("nudge ")) {
+                displayManager.showNudge(cmd.substring(6));
+            } else {
+                bleManager.handleSerialLine(cmd);
+            }
         }
     }
-    if (now - lastAutoCycle >= 5000) {
+    if (autoDemoEnabled && (now - lastAutoCycle >= 5000)) {
         lastAutoCycle = now;
         displayManager.nextScreen();
     }

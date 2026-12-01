@@ -1061,3 +1061,195 @@ input:checked + .slider:before { transform: translateX(16px); }
 
 .nav-icon { font-size: 18px; }
 .nav-label { font-size: 10px; font-weight: 700; }
+
+
+/* ==========================================================================
+   Simulation / Live Mode Switcher, Auto Demo & Direct Screen Controls
+   ========================================================================== */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mode-switch {
+  display: flex;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  padding: 3px;
+}
+
+.mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mode-btn.active {
+  background: var(--cyan-accent);
+  color: #0B0D10;
+}
+
+.demo-toggle-btn {
+  background: rgba(112, 238, 156, 0.14);
+  border: 1px solid rgba(112, 238, 156, 0.45);
+  color: var(--mint-accent);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.demo-toggle-btn:hover {
+  background: rgba(112, 238, 156, 0.25);
+}
+
+.demo-toggle-btn.running {
+  background: var(--amber-accent);
+  border-color: var(--amber-accent);
+  color: #0B0D10;
+}
+
+.badge-usb, .badge-ble {
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.badge-usb.connected {
+  border-color: rgba(112, 238, 156, 0.5);
+  color: var(--mint-accent);
+}
+
+.badge-usb.disconnected {
+  border-color: rgba(255, 77, 109, 0.45);
+  color: var(--coral-accent);
+}
+
+.badge-ble.connected {
+  border-color: rgba(0, 245, 212, 0.6);
+  color: var(--cyan-accent);
+}
+
+.live-pill {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mint-accent);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.screen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.screen-chip {
+  background: #141923;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.screen-chip:hover {
+  border-color: var(--cyan-accent);
+  color: #FFF;
+}
+
+.screen-chip.active {
+  background: rgba(0, 245, 212, 0.16);
+  border-color: var(--cyan-accent);
+  color: var(--cyan-accent);
+}
+
+.auto-cycle-chip {
+  margin-left: auto;
+}
+
+.mini-btn {
+  background: #18202F;
+  border: 1px solid #2B3854;
+  color: #CCD6F6;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  border-color: var(--cyan-accent);
+  color: #FFF;
+}
+
+.mini-btn.accent {
+  background: rgba(0, 245, 212, 0.18);
+  border-color: var(--cyan-accent);
+  color: var(--cyan-accent);
+}
+
+.custom-spot-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.custom-spot-row input {
+  flex: 1;
+  min-width: 0;
+  background: #080A0E;
+  border: 1px solid #1C2333;
+  border-radius: 8px;
+  padding: 6px 8px;
+  color: #FFF;
+  font-size: 11px;
+  outline: none;
+}
+
+.custom-spot-row input:focus {
+  border-color: #1DB954;
+}
+
+.weather-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.file-upload-row {
+  margin-top: 10px;
+}
+
+.file-pick-label {
+  display: block;
+  text-align: center;
+  background: rgba(0, 187, 249, 0.14);
+  border: 1px dashed rgba(0, 187, 249, 0.5);
+  color: var(--blue-accent);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.file-pick-label:hover {
+  background: rgba(0, 187, 249, 0.24);
+}

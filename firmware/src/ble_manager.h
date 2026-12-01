@@ -15,6 +15,8 @@ public:
     void notifyShake();
     void notifyUploadStatus(bool success);
     bool isConnected() const { return deviceConnected; }
+    void handleCommand(const String& cmd);
+    void handleSerialLine(const String& line);
 
     // BLEServerCallbacks overrides
     void onConnect(BLEServer* pServer) override;
@@ -33,7 +35,6 @@ private:
     bool oldDeviceConnected = false;
     uint32_t lastStatusNotify = 0;
 
-    void handleCommand(const String& cmd);
     void handleDataChunk(const uint8_t* data, size_t length);
 };
 

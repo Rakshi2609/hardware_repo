@@ -6,8 +6,17 @@
 
 BleManager bleManager;
 
-// Extern trigger to reset sleep timer in main
+// Extern triggers from main and input handler
 extern void resetInactivityTimer();
+extern void enterDeepSleep();
+extern void setAutoDemoEnabled(bool enabled);
+
+static bool hexNibble(char c, uint8_t& out) {
+    if (c >= '0' && c <= '9') { out = c - '0'; return true; }
+    if (c >= 'a' && c <= 'f') { out = 10 + (c - 'a'); return true; }
+    if (c >= 'A' && c <= 'F') { out = 10 + (c - 'A'); return true; }
+    return false;
+}
 
 void BleManager::init() {
     BLEDevice::init(BLE_DEVICE_NAME);
@@ -103,6 +112,7 @@ void BleManager::handleCommand(const String& cmd) {
             int temp = cmd.substring(6, pipeIdx).toInt();
             String cond = cmd.substring(pipeIdx + 1);
             displayManager.setWeather(temp, cond);
+            displayManager.setScreen(SCREEN_WEATHER);
         }
     } else if (cmd.startsWith("SPOT:")) {
         // Format: SPOT:<track>|<artist>|<PLAY|PAUSE>
@@ -115,13 +125,62 @@ void BleManager::handleCommand(const String& cmd) {
                 String state = cmd.substring(pipe2 + 1);
                 bool isPlaying = (state == "PLAY");
                 displayManager.setSpotify(track, artist, isPlaying);
+                displayManager.setScreen(SCREEN_SPOTIFY);
             }
         }
     } else if (cmd.startsWith("REACT:")) {
-        // Format: REACT:<THINK|WIN|LOSE|DRAW>
+        // Format: REACT:<THINK|WIN|LOSE|DRAW|NORMAL>
         String reaction = cmd.substring(6);
-        moodEngine.triggerReaction(reaction);
+        if (reaction == "NORMAL") {
+            moodEngine.setMood(MOOD_NORMAL, 0);
+        } else {
+            moodEngine.triggerReaction(reaction);
+        }
         displayManager.setScreen(SCREEN_PET);
+    } else if (cmd.startsWith("MOOD:")) {
+        String m = cmd.substring(5);
+        if (m == "HAPPY") moodEngine.setMood(MOOD_HAPPY, 0);
+        else if (m == "SAD") moodEngine.setMood(MOOD_SAD, 0);
+        else if (m == "LONELY") moodEngine.setMood(MOOD_LONELY, 0);
+        else if (m == "SLEEPY") moodEngine.setMood(MOOD_SLEEPY, 0);
+        else if (m == "DIZZY") moodEngine.setMood(MOOD_DIZZY, 4000);
+        else if (m == "THINKING") moodEngine.setMood(MOOD_THINKING, 3500);
+        else if (m == "WIN") moodEngine.setMood(MOOD_WIN, 4500);
+        else if (m == "LOSE") moodEngine.setMood(MOOD_LOSE, 4500);
+        else if (m == "DRAW") moodEngine.setMood(MOOD_DRAW, 3500);
+        else moodEngine.setMood(MOOD_NORMAL, 0);
+        displayManager.setScreen(SCREEN_PET);
+    } else if (cmd.startsWith("SCREEN:")) {
+        String s = cmd.substring(7);
+        if (s == "CLOCK") displayManager.setScreen(SCREEN_CLOCK);
+        else if (s == "WEATHER") displayManager.setScreen(SCREEN_WEATHER);
+        else if (s == "SPOTIFY") displayManager.setScreen(SCREEN_SPOTIFY);
+        else if (s == "PET") displayManager.setScreen(SCREEN_PET);
+        else if (s == "ANIM" || s == "CUSTOM") displayManager.setScreen(SCREEN_CUSTOM_ANIM);
+    } else if (cmd.startsWith("AUTO:")) {
+        String en = cmd.substring(5);
+        setAutoDemoEnabled(en == "ON" || en == "1");
+    } else if (cmd.startsWith("SIM:")) {
+        String act = cmd.substring(4);
+        if (act == "TAP") {
+            haptics.trigger(HAPTIC_CLICK);
+            displayManager.nextScreen();
+        } else if (act == "PET") {
+            moodEngine.pet();
+            displayManager.setScreen(SCREEN_PET);
+        } else if (act == "SHAKE") {
+            notifyShake();
+            if (displayManager.getScreen() == SCREEN_PET) {
+                moodEngine.shake();
+            } else {
+                displayManager.showMagic8Ball("SIGNS POINT YES");
+                moodEngine.shake();
+            }
+        } else if (act == "WAKE") {
+            displayManager.turnOn();
+        } else if (act == "SLEEP") {
+            enterDeepSleep();
+        }
     } else if (cmd.startsWith("NUDGE:")) {
         // Format: NUDGE:<message>
         String msg = cmd.substring(6);
@@ -132,6 +191,43 @@ void BleManager::handleCommand(const String& cmd) {
         String filename = cmd.substring(5);
         displayManager.playCustomAnimation(filename);
     }
+}
+
+void BleManager::handleSerialLine(const String& line) {
+    if (line.startsWith("BINSTART:")) {
+        int pipeIdx = line.indexOf('|', 9);
+        if (pipeIdx > 0) {
+            String filename = line.substring(9, pipeIdx);
+            size_t totalSize = line.substring(pipeIdx + 1).toInt();
+            bool ok = storage.startAnimationUpload(filename, totalSize);
+            Serial.println(ok ? "[USB DATA] START OK" : "[USB DATA] START FAIL");
+        }
+        return;
+    }
+    if (line.startsWith("BINHEX:")) {
+        String hex = line.substring(7);
+        size_t len = hex.length();
+        uint8_t buf[256];
+        size_t count = 0;
+        for (size_t i = 0; i + 1 < len && count < sizeof(buf); i += 2) {
+            uint8_t hi = 0, lo = 0;
+            if (hexNibble(hex[i], hi) && hexNibble(hex[i + 1], lo)) {
+                buf[count++] = (hi << 4) | lo;
+            }
+        }
+        if (count > 0 && storage.isUploading()) {
+            storage.appendChunk(buf, count);
+        }
+        return;
+    }
+    if (line == "BINEND") {
+        bool ok = storage.finishAnimationUpload();
+        Serial.println(ok ? "[USB DATA] UPLOAD:OK" : "[USB DATA] UPLOAD:FAIL");
+        return;
+    }
+
+    // Standard command string
+    handleCommand(line);
 }
 
 void BleManager::handleDataChunk(const uint8_t* data, size_t length) {
