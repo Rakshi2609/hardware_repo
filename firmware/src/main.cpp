@@ -45,6 +45,7 @@ void setup() {
     // 1. Core clock frequency down to 80MHz for thermal efficiency
     setCpuFrequencyMhz(CPU_FREQ_MHZ);
 
+    Serial.setRxBufferSize(4096);
     Serial.begin(115200);
     delay(200);
     Serial.println();
@@ -93,10 +94,12 @@ void setup() {
 void loop() {
     // Update modules
     inputHandler.update();
-    moodEngine.update();
-    displayManager.update();
-    bleManager.update();
-    haptics.update();
+    if (!storage.isUploading()) {
+        moodEngine.update();
+        displayManager.update();
+        bleManager.update();
+        haptics.update();
+    }
 
     // Check inactivity timer
     if (millis() - lastActivityTimestamp >= (INACTIVITY_TIMEOUT_SEC * 1000UL)) {
@@ -111,5 +114,5 @@ void loop() {
     }
 
     // Cooperative yield to FreeRTOS and BLE stack
-    delay(15);
+    delay(storage.isUploading() ? 1 : 15);
 }

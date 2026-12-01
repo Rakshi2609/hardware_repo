@@ -82,7 +82,7 @@ void InputHandler::update() {
 #if defined(TEST_OLED_ONLY) || (PIN_TOUCH < 0) || (PIN_SHAKE < 0)
     // Dummy mode: accept Serial test/bridge commands & optionally auto-cycle every 5s
     static uint32_t lastAutoCycle = 0;
-    if (Serial.available()) {
+    while (Serial.available()) {
         String cmd = Serial.readStringUntil('\n');
         cmd.trim();
         if (cmd.length() > 0) {

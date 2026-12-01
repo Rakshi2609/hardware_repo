@@ -921,7 +921,7 @@ function stopAutoDemo() {
   demoTimers.forEach(clearTimeout);
   demoTimers = [];
   const btn = document.getElementById('autoDemoBtn');
-  btn.textContent = '✨ Start Demo';
+  btn.textContent = '🎬 Demo';
   btn.classList.remove('running');
   updateTransportUi();
 }
@@ -941,9 +941,9 @@ function startAutoDemo() {
     [5500, () => { logSerial('[DEMO] Step 3: Spotify Now Playing'); handleCommand('SPOT:Blinding Lights|The Weeknd|PLAY', false); }],
     [8500, () => { logSerial('[DEMO] Step 4: Pet Happy Reaction'); handleCommand('MOOD:HAPPY', false); }],
     [11000, () => { logSerial('[DEMO] Step 5: Pet Dizzy Reaction'); handleCommand('MOOD:DIZZY', false); }],
-    [13500, () => { logSerial('[DEMO] Step 6: Secret Friend Nudge!'); handleCommand('NUDGE:Smart Buddy Live!', false); }],
+    [13500, () => { logSerial('[DEMO] Step 6: Secret Friend Nudge!'); handleCommand('NUDGE:Smart Buddy Demo!', false); }],
     [17500, () => { logSerial('[DEMO] Step 7: Custom 1-Bit Heart Animation'); handleCommand('PLAY:sample_heart.bin', false); }],
-    [22000, () => { logSerial('[DEMO] Demo loop complete!'); stopAutoDemo(); }],
+    [22000, () => { if (espState.demoRunning) { logSerial('[DEMO] Restarting Demo Loop...'); startAutoDemo(); } }],
   ];
 
   steps.forEach(([delayMs, fn]) => {

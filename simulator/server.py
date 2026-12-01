@@ -109,15 +109,16 @@ class SerialBridge:
                 start_line = f"BINSTART:{filename}|{len(raw_bytes)}\n".encode("utf-8")
                 self.ser.write(start_line)
                 self.ser.flush()
-                time.sleep(0.06)
+                time.sleep(0.25)
 
-                chunk_size = 128
-                for offset in range(0, len(raw_bytes), chunk_size):
+                chunk_size = 64
+                for idx, offset in enumerate(range(0, len(raw_bytes), chunk_size)):
                     chunk = raw_bytes[offset : offset + chunk_size]
                     line = f"BINHEX:{chunk.hex()}\n".encode("utf-8")
                     self.ser.write(line)
                     self.ser.flush()
-                    time.sleep(0.012)
+                    # Extra yield every 4KB LittleFS sector boundary
+                    time.sleep(0.08 if (idx % 32 == 31) else 0.035)
 
                 time.sleep(0.05)
                 self.ser.write(b"BINEND\n")
