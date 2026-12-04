@@ -6,7 +6,6 @@ so any browser (including Firefox) can control the real ESP32 + OLED display,
 alongside native Web Bluetooth (BLE GATT) support in Chromium browsers.
 """
 
-import utils.session
 import base64
 import json
 import os
