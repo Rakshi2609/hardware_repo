@@ -36,28 +36,65 @@ class SpotifyListener {
     }
   }
 
+  static const Set<String> _musicPackages = {
+    'com.spotify.music',
+    'com.spotify.lite',
+    'com.google.android.apps.youtube.music',
+  };
+
+  String? _lastTrackKey;
+
   void startListening() {
     if (_isListening) return;
 
     try {
       _subscription = NotificationListenerService.notificationsStream.listen((event) {
-        if (event.packageName == "com.spotify.music") {
-          String title = event.title ?? "Unknown Track";
-          String artist = event.content ?? "Unknown Artist";
+        final pkg = event.packageName;
+        if (pkg == null || !_musicPackages.contains(pkg)) return;
 
-          // Clean title / filter non-music notifications
-          if (title.isNotEmpty && !title.toLowerCase().contains("spotify")) {
-            bool isPlaying = true; // Spotify active media notification typically implies playback
+        final rawTitle = (event.title ?? '').trim();
+        final rawContent = (event.content ?? '').trim();
 
-            _stateRef?.setSpotify(title, artist, isPlaying);
-            BleService().sendSpotify(title, artist, isPlaying);
-            debugPrint("[SPOTIFY LISTENER] Detected: $title by $artist");
+        // Handle dismissed / stopped media notification
+        if (event.hasRemoved == true) {
+          if (_stateRef != null && _stateRef!.isPlaying) {
+            final track = _stateRef!.nowPlayingTrack;
+            final artist = _stateRef!.nowPlayingArtist;
+            _stateRef!.setSpotify(track, artist, false);
+            BleService().sendSpotify(track, artist, false);
+            _lastTrackKey = '$track|$artist|false';
+            debugPrint("[MUSIC LISTENER] Notification removed ($pkg) -> Paused");
           }
+          return;
         }
+
+        // Filter out non-track system/promo notifications
+        final lowerTitle = rawTitle.toLowerCase();
+        if (rawTitle.isEmpty ||
+            lowerTitle == 'spotify' ||
+            lowerTitle == 'youtube music' ||
+            lowerTitle.startsWith('downloading')) {
+          return;
+        }
+
+        // YT Music often formats content as "Artist • Album"; keep the artist part
+        String artist = rawContent.isNotEmpty ? rawContent : 'Unknown Artist';
+        if (artist.contains(' • ')) {
+          artist = artist.split(' • ').first.trim();
+        }
+
+        const bool isPlaying = true;
+        final trackKey = '$rawTitle|$artist|$isPlaying';
+        if (_lastTrackKey == trackKey) return;
+        _lastTrackKey = trackKey;
+
+        _stateRef?.setSpotify(rawTitle, artist, isPlaying);
+        BleService().sendSpotify(rawTitle, artist, isPlaying);
+        debugPrint("[MUSIC LISTENER] ($pkg) Detected: $rawTitle by $artist");
       });
       _isListening = true;
     } catch (e) {
-      debugPrint("[SPOTIFY] Failed to start listener: $e");
+      debugPrint("[MUSIC LISTENER] Failed to start listener: $e");
     }
   }
 

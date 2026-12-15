@@ -273,14 +273,24 @@ class _HomeScreenState extends State<HomeScreen> {
           flex: 7,
           child: GlassCard(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _moodButton("HAPPY", "😊", state),
-                _moodButton("SAD", "🥺", state),
-                _moodButton("LONELY", "🌧️", state),
-                _moodButton("SLEEPY", "😴", state),
-              ],
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _moodButton("HAPPY", Icons.sentiment_satisfied_alt, state),
+                  _moodButton("LOVE", Icons.favorite_border, state),
+                  _moodButton("EXCITED", Icons.bolt, state),
+                  _moodButton("COOL", Icons.sunglasses, state),
+                  _moodButton("WINK", Icons.tag_faces, state),
+                  _moodButton("SURPRISED", Icons.priority_high, state),
+                  _moodButton("THINKING", Icons.psychology, state),
+                  _moodButton("ANGRY", Icons.whatshot, state),
+                  _moodButton("SAD", Icons.sentiment_dissatisfied, state),
+                  _moodButton("LONELY", Icons.cloud_queue, state),
+                  _moodButton("SLEEPY", Icons.bedtime, state),
+                  _moodButton("DIZZY", Icons.cyclone, state),
+                ],
+              ),
             ),
           ),
         ),
@@ -288,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _moodButton(String moodName, String emoji, KeychainState state) {
+  Widget _moodButton(String moodName, IconData iconData, KeychainState state) {
     bool isSelected = state.currentMood == moodName;
     return GestureDetector(
       onTap: () {
@@ -307,7 +317,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 16)),
+            Icon(
+              iconData,
+              size: 16,
+              color: isSelected ? const Color(0xFF00F5D4) : const Color(0xFF8892B0),
+            ),
             Text(
               moodName,
               style: TextStyle(
@@ -324,11 +338,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildScreenAndTimeoutCard(KeychainState state) {
     const screens = [
-      ("CLOCK", "🕒 Clock"),
-      ("WEATHER", "☀️ Weather"),
-      ("SPOTIFY", "🎵 Spotify"),
-      ("PET", "🐾 Pet"),
-      ("ANIM", "🎞️ GIF"),
+      ("CLOCK", "Clock"),
+      ("WEATHER", "Weather"),
+      ("SPOTIFY", "Music"),
+      ("PET", "Pet"),
+      ("ANIM", "GIF"),
     ];
     const timeouts = [
       (0, "Locked"),
@@ -674,7 +688,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                   decoration: InputDecoration(
                     counterText: "",
-                    hintText: "E.g. Thinking of you! 💖",
+                    hintText: "E.g. Thinking of you!",
                     hintStyle: const TextStyle(color: Color(0xFF5A647E), fontSize: 13),
                     filled: true,
                     fillColor: const Color(0xFF0A0C10),

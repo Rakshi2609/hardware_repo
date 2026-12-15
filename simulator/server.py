@@ -9,6 +9,8 @@ alongside native Web Bluetooth (BLE GATT) support in Chromium browsers.
 import base64
 import json
 import os
+import re
+import subprocess
 import threading
 import time
 from collections import deque
@@ -144,6 +146,91 @@ class SerialBridge:
 BRIDGE = SerialBridge(SERIAL_PORT, BAUD_RATE)
 
 
+class MprisWatcher:
+    """Polls Linux D-Bus MPRIS media players (Firefox, Spotify, Chrome, etc.) via gdbus."""
+
+    def __init__(self, poll_interval: float = 2.0):
+        self.poll_interval = poll_interval
+        self.lock = threading.Lock()
+        self.current = None
+        self.running = True
+        self.thread = threading.Thread(target=self._loop, daemon=True)
+        self.thread.start()
+
+    def _gdbus(self, args: list[str]) -> str:
+        try:
+            res = subprocess.run(
+                ["gdbus", "call", "--session", *args],
+                capture_output=True,
+                text=True,
+                timeout=1.5,
+            )
+            return res.stdout if res.returncode == 0 else ""
+        except Exception:
+            return ""
+
+    def _list_players(self) -> list[str]:
+        out = self._gdbus([
+            "--dest", "org.freedesktop.DBus",
+            "--object-path", "/org/freedesktop/DBus",
+            "--method", "org.freedesktop.DBus.ListNames",
+        ])
+        return re.findall(r"'(org\.mpris\.MediaPlayer2\.[^']+)'", out)
+
+    def _read_player(self, bus_name: str) -> dict | None:
+        out = self._gdbus([
+            "--dest", bus_name,
+            "--object-path", "/org/mpris/MediaPlayer2",
+            "--method", "org.freedesktop.DBus.Properties.GetAll",
+            "org.mpris.MediaPlayer2.Player",
+        ])
+        if not out:
+            return None
+
+        status_m = re.search(r"'PlaybackStatus':\s*<'([^']+)'>", out)
+        title_m = re.search(r"'xesam:title':\s*<'((?:\\'|[^'])*)'>", out)
+        artist_m = re.search(r"'xesam:artist':\s*<\['((?:\\'|[^'])*)'", out)
+
+        status = status_m.group(1) if status_m else "Stopped"
+        title = (title_m.group(1) if title_m else "").replace("\\'", "'").replace("|", "-").strip()
+        artist = (artist_m.group(1) if artist_m else "").replace("\\'", "'").replace("|", "-").strip()
+
+        if not title:
+            return None
+
+        player_label = bus_name.replace("org.mpris.MediaPlayer2.", "").split(".")[0]
+        return {
+            "player": player_label,
+            "title": title,
+            "artist": artist or player_label,
+            "playing": status == "Playing",
+        }
+
+    def _loop(self):
+        while self.running:
+            best = None
+            players = self._list_players()
+            # Prefer actively playing players, then spotify/firefox/chromium
+            candidates = []
+            for p in players:
+                info = self._read_player(p)
+                if info:
+                    candidates.append(info)
+            if candidates:
+                candidates.sort(key=lambda c: (not c["playing"], "spotify" not in c["player"]))
+                best = candidates[0]
+            with self.lock:
+                self.current = best
+            time.sleep(self.poll_interval)
+
+    def get_current(self) -> dict | None:
+        with self.lock:
+            return dict(self.current) if self.current else None
+
+
+MPRIS = MprisWatcher()
+
+
 class SimulatorHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=SIM_DIR, **kwargs)
@@ -176,6 +263,7 @@ class SimulatorHandler(SimpleHTTPRequestHandler):
                     "usbConnected": BRIDGE.is_connected(),
                     "port": SERIAL_PORT,
                     "logs": list(BRIDGE.logs)[-40:],
+                    "media": MPRIS.get_current(),
                 },
             )
             return

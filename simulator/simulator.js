@@ -35,6 +35,12 @@ const MOODS = {
   WIN: 'WIN',
   LOSE: 'LOSE',
   DRAW: 'DRAW',
+  LOVE: 'LOVE',
+  COOL: 'COOL',
+  EXCITED: 'EXCITED',
+  WINK: 'WINK',
+  ANGRY: 'ANGRY',
+  SURPRISED: 'SURPRISED',
 };
 
 const MAGIC_8_BALL = [
@@ -244,13 +250,23 @@ async function pollUsbBridgeStatus() {
 
     const usbBadge = document.getElementById('usbBridgeBadge');
     if (espState.usbConnected) {
-      usbBadge.innerHTML = `<span>USB:</span> ${data.port} ✓`;
+      usbBadge.innerHTML = `<span>USB:</span> ${data.port}`;
       usbBadge.classList.add('connected');
       usbBadge.classList.remove('disconnected');
     } else {
       usbBadge.innerHTML = '<span>USB:</span> Offline';
       usbBadge.classList.add('disconnected');
       usbBadge.classList.remove('connected');
+    }
+
+    if (laptopMediaSyncEnabled && data.media && data.media.title) {
+      const m = data.media;
+      const key = `${m.title}|${m.artist}|${m.playing}`;
+      if (key !== lastLaptopMediaKey) {
+        lastLaptopMediaKey = key;
+        handleCommand(`SPOT:${m.title}|${m.artist}|${m.playing ? 'PLAY' : 'PAUSE'}`, false);
+        logSerial(`[LAPTOP MEDIA] (${m.player}) ${m.title} - ${m.artist}`, 'info');
+      }
     }
 
     if (Array.isArray(data.logs)) {
@@ -367,7 +383,7 @@ function setBleUiState(state) {
   if (state === 'connected') {
     blePill.classList.add('connected');
     blePillText.textContent = 'BLE Linked';
-    headerBleBtn.innerHTML = '<span>BLE:</span> Connected ✓';
+    headerBleBtn.innerHTML = '<span>BLE:</span> Connected';
     headerBleBtn.classList.add('connected');
   } else if (state === 'connecting') {
     blePillText.textContent = 'Pairing...';
@@ -611,89 +627,271 @@ function renderSpotifyScreen() {
   oledCtx.fillRect(6, 57, espState.spotifyPlaying ? prog : 40, 2);
 }
 
+function drawPixelHeart(x, y) {
+  oledCtx.fillRect(x, y, 2, 2);
+  oledCtx.fillRect(x + 4, y, 2, 2);
+  oledCtx.fillRect(x, y + 2, 6, 2);
+  oledCtx.fillRect(x + 2, y + 4, 2, 2);
+}
+
 function renderPetScreen() {
   drawStatusBar();
   const tick = Date.now();
   const cx = 64;
-  const cy = 38;
+  let cy = 38;
   oledCtx.strokeStyle = '#00F5D4';
   oledCtx.fillStyle = '#00F5D4';
   oledCtx.lineWidth = 1;
-  oledCtx.strokeRect(cx - 22, cy - 14, 44, 28);
+
+  // Subtle idle breathing / bounce on energetic moods
+  if (espState.mood === MOODS.EXCITED || espState.mood === MOODS.WIN) {
+    cy += Math.round(Math.sin(tick / 120) * 2);
+  } else if (espState.mood === MOODS.HAPPY || espState.mood === MOODS.LOVE) {
+    cy += Math.round(Math.sin(tick / 240));
+  }
+
+  // Head box with rounded corner notches
+  oledCtx.strokeRect(cx - 24, cy - 15, 48, 30);
 
   switch (espState.mood) {
     case MOODS.HAPPY:
-    case MOODS.WIN:
       oledCtx.beginPath();
-      oledCtx.moveTo(cx - 14, cy - 4); oledCtx.lineTo(cx - 10, cy - 8); oledCtx.lineTo(cx - 6, cy - 4);
-      oledCtx.moveTo(cx + 6, cy - 4); oledCtx.lineTo(cx + 10, cy - 8); oledCtx.lineTo(cx + 14, cy - 4);
+      oledCtx.moveTo(cx - 15, cy - 4); oledCtx.lineTo(cx - 10, cy - 9); oledCtx.lineTo(cx - 5, cy - 4);
+      oledCtx.moveTo(cx + 5, cy - 4); oledCtx.lineTo(cx + 10, cy - 9); oledCtx.lineTo(cx + 15, cy - 4);
       oledCtx.stroke();
+      // Blush pixels
+      oledCtx.fillRect(cx - 18, cy + 1, 3, 2);
+      oledCtx.fillRect(cx + 15, cy + 1, 3, 2);
       oledCtx.beginPath();
-      oledCtx.arc(cx, cy + 2, 4, 0, Math.PI);
+      oledCtx.arc(cx, cy + 3, 5, 0, Math.PI);
       oledCtx.stroke();
-      oledCtx.font = '8px monospace';
-      oledCtx.fillText('♥', cx + 24, cy - 6 - ((tick / 200) % 4));
+      drawPixelHeart(cx + 28, Math.round(cy - 10 - ((tick / 180) % 5)));
       break;
-    case MOODS.SAD:
-    case MOODS.LOSE:
+
+    case MOODS.WIN:
+      // Excited > < eyes + open cheering mouth + side sparkles
       oledCtx.beginPath();
-      oledCtx.arc(cx - 10, cy - 4, 3, 0, Math.PI * 2);
-      oledCtx.arc(cx + 10, cy - 4, 3, 0, Math.PI * 2);
+      oledCtx.moveTo(cx - 15, cy - 8); oledCtx.lineTo(cx - 8, cy - 5); oledCtx.lineTo(cx - 15, cy - 2);
+      oledCtx.moveTo(cx + 15, cy - 8); oledCtx.lineTo(cx + 8, cy - 5); oledCtx.lineTo(cx + 15, cy - 2);
+      oledCtx.stroke();
+      oledCtx.strokeRect(cx - 5, cy + 2, 10, 6);
+      if (Math.floor(tick / 180) % 2 === 0) {
+        oledCtx.fillRect(cx - 32, cy - 12, 2, 2);
+        oledCtx.fillRect(cx + 30, cy - 12, 2, 2);
+        oledCtx.fillRect(cx - 34, cy + 4, 2, 2);
+        oledCtx.fillRect(cx + 32, cy + 4, 2, 2);
+      } else {
+        oledCtx.fillRect(cx - 30, cy - 4, 2, 2);
+        oledCtx.fillRect(cx + 28, cy - 4, 2, 2);
+      }
+      break;
+
+    case MOODS.LOVE:
+      drawPixelHeart(cx - 14, cy - 8);
+      drawPixelHeart(cx + 8, cy - 8);
+      oledCtx.fillRect(cx - 18, cy + 1, 3, 2);
+      oledCtx.fillRect(cx + 15, cy + 1, 3, 2);
+      oledCtx.beginPath();
+      oledCtx.arc(cx, cy + 3, 4, 0, Math.PI);
+      oledCtx.stroke();
+      drawPixelHeart(cx + 28, Math.round(cy - 8 - ((tick / 160) % 6)));
+      drawPixelHeart(cx - 34, Math.round(cy - 4 - (((tick + 400) / 160) % 6)));
+      break;
+
+    case MOODS.EXCITED:
+      oledCtx.strokeRect(cx - 15, cy - 9, 8, 8);
+      oledCtx.strokeRect(cx + 7, cy - 9, 8, 8);
+      oledCtx.fillRect(cx - 12, cy - 6, 3, 3);
+      oledCtx.fillRect(cx + 10, cy - 6, 3, 3);
+      oledCtx.fillRect(cx - 5, cy + 3, 10, 5);
+      oledCtx.fillRect(cx - 32, cy - 10 + (Math.floor(tick / 150) % 2) * 3, 2, 2);
+      oledCtx.fillRect(cx + 30, cy - 7 - (Math.floor(tick / 150) % 2) * 3, 2, 2);
+      break;
+
+    case MOODS.COOL:
+      // Pixel sunglasses + smirk
+      oledCtx.fillRect(cx - 18, cy - 9, 14, 7);
+      oledCtx.fillRect(cx + 4, cy - 9, 14, 7);
+      oledCtx.fillRect(cx - 4, cy - 7, 8, 2);
+      // Glint on glasses
+      oledCtx.fillStyle = '#080A0E';
+      const glint = Math.floor(tick / 400) % 4 === 0 ? 1 : 0;
+      oledCtx.fillRect(cx - 15 + glint, cy - 7, 2, 3);
+      oledCtx.fillRect(cx + 7 + glint, cy - 7, 2, 3);
+      oledCtx.fillStyle = '#00F5D4';
+      oledCtx.beginPath();
+      oledCtx.moveTo(cx - 4, cy + 5);
+      oledCtx.lineTo(cx + 3, cy + 5);
+      oledCtx.lineTo(cx + 7, cy + 2);
+      oledCtx.stroke();
+      break;
+
+    case MOODS.WINK:
+      oledCtx.beginPath();
+      oledCtx.arc(cx - 10, cy - 5, 3, 0, Math.PI * 2);
       oledCtx.fill();
       oledCtx.beginPath();
-      oledCtx.arc(cx, cy + 8, 4, Math.PI, Math.PI * 2);
+      oledCtx.moveTo(cx + 5, cy - 5);
+      oledCtx.lineTo(cx + 15, cy - 5);
       oledCtx.stroke();
-      oledCtx.fillRect(cx - 12, cy + ((tick / 200) % 8), 2, 2);
+      oledCtx.beginPath();
+      oledCtx.arc(cx, cy + 3, 4, 0, Math.PI);
+      oledCtx.stroke();
       break;
+
+    case MOODS.ANGRY:
+      // Slanted brows
+      oledCtx.beginPath();
+      oledCtx.moveTo(cx - 17, cy - 11); oledCtx.lineTo(cx - 6, cy - 7);
+      oledCtx.moveTo(cx + 17, cy - 11); oledCtx.lineTo(cx + 6, cy - 7);
+      oledCtx.stroke();
+      oledCtx.fillRect(cx - 14, cy - 5, 5, 4);
+      oledCtx.fillRect(cx + 9, cy - 5, 5, 4);
+      // Zig-zag mouth
+      oledCtx.beginPath();
+      oledCtx.moveTo(cx - 8, cy + 6);
+      oledCtx.lineTo(cx - 4, cy + 3);
+      oledCtx.lineTo(cx, cy + 6);
+      oledCtx.lineTo(cx + 4, cy + 3);
+      oledCtx.lineTo(cx + 8, cy + 6);
+      oledCtx.stroke();
+      if (Math.floor(tick / 220) % 2 === 0) {
+        oledCtx.fillRect(cx + 28, cy - 14, 3, 3);
+        oledCtx.fillRect(cx + 32, cy - 18, 2, 2);
+      }
+      break;
+
+    case MOODS.SURPRISED:
+      oledCtx.beginPath();
+      oledCtx.arc(cx - 10, cy - 5, 4, 0, Math.PI * 2);
+      oledCtx.stroke();
+      oledCtx.beginPath();
+      oledCtx.arc(cx + 10, cy - 5, 4, 0, Math.PI * 2);
+      oledCtx.stroke();
+      oledCtx.fillRect(cx - 11, cy - 6, 2, 2);
+      oledCtx.fillRect(cx + 9, cy - 6, 2, 2);
+      oledCtx.beginPath();
+      oledCtx.arc(cx, cy + 5, 3, 0, Math.PI * 2);
+      oledCtx.stroke();
+      oledCtx.fillRect(cx + 29, cy - 12, 2, 7);
+      oledCtx.fillRect(cx + 29, cy - 3, 2, 2);
+      break;
+
+    case MOODS.LONELY: {
+      const lookX = Math.round(Math.sin(tick / 700) * 2);
+      oledCtx.beginPath();
+      oledCtx.moveTo(cx - 15, cy - 9); oledCtx.lineTo(cx - 6, cy - 11);
+      oledCtx.moveTo(cx + 6, cy - 11); oledCtx.lineTo(cx + 15, cy - 9);
+      oledCtx.stroke();
+      oledCtx.fillRect(cx - 12 + lookX, cy - 6, 3, 3);
+      oledCtx.fillRect(cx + 9 + lookX, cy - 6, 3, 3);
+      oledCtx.beginPath();
+      oledCtx.moveTo(cx - 5, cy + 5); oledCtx.lineTo(cx + 5, cy + 5);
+      oledCtx.stroke();
+      // Raindrops
+      const r1 = (tick / 90) % 18;
+      const r2 = ((tick + 500) / 90) % 18;
+      oledCtx.fillRect(cx - 32, cy - 12 + r1, 1, 3);
+      oledCtx.fillRect(cx + 31, cy - 10 + r2, 1, 3);
+      break;
+    }
+
+    case MOODS.SAD:
+      oledCtx.beginPath();
+      oledCtx.arc(cx - 10, cy - 5, 3, 0, Math.PI * 2);
+      oledCtx.arc(cx + 10, cy - 5, 3, 0, Math.PI * 2);
+      oledCtx.fill();
+      oledCtx.beginPath();
+      oledCtx.arc(cx, cy + 9, 4, Math.PI, Math.PI * 2);
+      oledCtx.stroke();
+      oledCtx.fillRect(cx - 12, cy + ((tick / 180) % 9), 2, 2);
+      oledCtx.fillRect(cx + 10, cy + (((tick + 300) / 180) % 9), 2, 2);
+      break;
+
+    case MOODS.LOSE:
+      // X X eyes + flat mouth
+      oledCtx.beginPath();
+      oledCtx.moveTo(cx - 14, cy - 8); oledCtx.lineTo(cx - 6, cy - 2);
+      oledCtx.moveTo(cx - 6, cy - 8); oledCtx.lineTo(cx - 14, cy - 2);
+      oledCtx.moveTo(cx + 6, cy - 8); oledCtx.lineTo(cx + 14, cy - 2);
+      oledCtx.moveTo(cx + 14, cy - 8); oledCtx.lineTo(cx + 6, cy - 2);
+      oledCtx.stroke();
+      oledCtx.beginPath();
+      oledCtx.arc(cx, cy + 9, 4, Math.PI, Math.PI * 2);
+      oledCtx.stroke();
+      break;
+
     case MOODS.SLEEPY:
       oledCtx.beginPath();
-      oledCtx.moveTo(cx - 14, cy - 4); oledCtx.lineTo(cx - 6, cy - 4);
-      oledCtx.moveTo(cx + 6, cy - 4); oledCtx.lineTo(cx + 14, cy - 4);
+      oledCtx.moveTo(cx - 15, cy - 5); oledCtx.lineTo(cx - 6, cy - 5);
+      oledCtx.moveTo(cx + 6, cy - 5); oledCtx.lineTo(cx + 15, cy - 5);
       oledCtx.stroke();
+      if (Math.floor(tick / 600) % 2 === 0) {
+        oledCtx.strokeRect(cx - 2, cy + 3, 4, 3);
+      } else {
+        oledCtx.fillRect(cx - 2, cy + 4, 4, 1);
+      }
       const zStep = Math.floor((tick / 350) % 3);
       oledCtx.font = '9px monospace';
-      if (zStep >= 0) oledCtx.fillText('z', cx + 18, cy - 6);
-      if (zStep >= 1) oledCtx.fillText('Z', cx + 24, cy - 12);
-      if (zStep >= 2) oledCtx.fillText('Z', cx + 30, cy - 18);
+      if (zStep >= 0) oledCtx.fillText('z', cx + 26, cy - 6);
+      if (zStep >= 1) oledCtx.fillText('Z', cx + 31, cy - 12);
+      if (zStep >= 2) oledCtx.fillText('Z', cx + 36, cy - 18);
       break;
-    case MOODS.DIZZY:
-      oledCtx.strokeRect(cx - 14, cy - 7, 8, 8);
-      oledCtx.fillRect(cx - 11, cy - 4, 2, 2);
-      oledCtx.strokeRect(cx + 6, cy - 7, 8, 8);
-      oledCtx.fillRect(cx + 9, cy - 4, 2, 2);
+
+    case MOODS.DIZZY: {
+      const spin = Math.floor(tick / 140) % 4;
+      const ox = [0, 2, 0, -2][spin];
+      const oy = [-2, 0, 2, 0][spin];
+      oledCtx.strokeRect(cx - 15, cy - 8, 8, 8);
+      oledCtx.fillRect(cx - 12 + ox, cy - 5 + oy, 2, 2);
+      oledCtx.strokeRect(cx + 7, cy - 8, 8, 8);
+      oledCtx.fillRect(cx + 10 - ox, cy - 5 - oy, 2, 2);
       oledCtx.beginPath();
-      oledCtx.moveTo(cx - 6, cy + 4);
-      oledCtx.lineTo(cx - 2, cy + 2);
-      oledCtx.lineTo(cx + 2, cy + 6);
-      oledCtx.lineTo(cx + 6, cy + 4);
+      oledCtx.moveTo(cx - 6, cy + 5);
+      oledCtx.lineTo(cx - 2, cy + 3);
+      oledCtx.lineTo(cx + 2, cy + 7);
+      oledCtx.lineTo(cx + 6, cy + 5);
       oledCtx.stroke();
+      oledCtx.fillRect(cx - 30 + ox * 2, cy - 12, 2, 2);
+      oledCtx.fillRect(cx + 29 - ox * 2, cy - 12, 2, 2);
       break;
+    }
+
     case MOODS.THINKING:
       oledCtx.beginPath();
-      oledCtx.arc(cx - 10, cy - 4, 3, 0, Math.PI * 2);
+      oledCtx.arc(cx - 10, cy - 5, 3, 0, Math.PI * 2);
       oledCtx.fill();
       oledCtx.beginPath();
-      oledCtx.moveTo(cx + 6, cy - 4); oledCtx.lineTo(cx + 14, cy - 4);
+      oledCtx.moveTo(cx + 6, cy - 5); oledCtx.lineTo(cx + 15, cy - 5);
+      oledCtx.moveTo(cx + 6, cy - 10); oledCtx.lineTo(cx + 15, cy - 11);
       oledCtx.stroke();
-      oledCtx.fillRect(cx + 20, cy - 8, 2, 2);
-      oledCtx.fillRect(cx + 25, cy - 13, 3, 3);
+      oledCtx.beginPath();
+      oledCtx.moveTo(cx - 4, cy + 5); oledCtx.lineTo(cx + 4, cy + 4);
+      oledCtx.stroke();
+      const tStep = Math.floor(tick / 300) % 3;
+      if (tStep >= 0) oledCtx.fillRect(cx + 27, cy - 8, 2, 2);
+      if (tStep >= 1) oledCtx.fillRect(cx + 31, cy - 12, 3, 3);
+      if (tStep >= 2) oledCtx.fillRect(cx + 36, cy - 16, 3, 3);
       break;
-    default:
-      if (Math.floor(tick / 150) % 25 === 0) {
+
+    default: {
+      const look = Math.floor(tick / 1800) % 4 === 1 ? -2 : (Math.floor(tick / 1800) % 4 === 3 ? 2 : 0);
+      if (Math.floor(tick / 140) % 24 === 0) {
         oledCtx.beginPath();
-        oledCtx.moveTo(cx - 14, cy - 4); oledCtx.lineTo(cx - 6, cy - 4);
-        oledCtx.moveTo(cx + 6, cy - 4); oledCtx.lineTo(cx + 14, cy - 4);
+        oledCtx.moveTo(cx - 15, cy - 5); oledCtx.lineTo(cx - 6, cy - 5);
+        oledCtx.moveTo(cx + 6, cy - 5); oledCtx.lineTo(cx + 15, cy - 5);
         oledCtx.stroke();
       } else {
         oledCtx.beginPath();
-        oledCtx.arc(cx - 10, cy - 4, 3, 0, Math.PI * 2);
-        oledCtx.arc(cx + 10, cy - 4, 3, 0, Math.PI * 2);
+        oledCtx.arc(cx - 10 + look, cy - 5, 3, 0, Math.PI * 2);
+        oledCtx.arc(cx + 10 + look, cy - 5, 3, 0, Math.PI * 2);
         oledCtx.fill();
       }
       oledCtx.beginPath();
-      oledCtx.moveTo(cx - 4, cy + 4); oledCtx.lineTo(cx + 4, cy + 4);
+      oledCtx.arc(cx, cy + 3, 3, 0.2, Math.PI - 0.2);
       oledCtx.stroke();
       break;
+    }
   }
 }
 
@@ -721,7 +919,7 @@ function renderNudgeModal() {
   oledCtx.strokeRect(8, 6, 112, 52);
   oledCtx.fillStyle = '#FF4D6D';
   oledCtx.font = 'bold 9px monospace';
-  oledCtx.fillText('♥ FRIEND NUDGE!', 14, 18);
+  oledCtx.fillText('FRIEND NUDGE!', 14, 18);
   oledCtx.beginPath();
   oledCtx.moveTo(14, 22); oledCtx.lineTo(114, 22);
   oledCtx.stroke();
@@ -783,13 +981,13 @@ function handleCommand(cmd, pauseAutoCycle = true) {
     espState.spotifyScrollOffset = 0;
     document.getElementById('spotifyTrackTitle').textContent = espState.spotifyTrack;
     document.getElementById('spotifyTrackArtist').textContent = espState.spotifyArtist;
-    document.getElementById('spotifyPlayIcon').textContent = espState.spotifyPlaying ? '▶' : '⏸';
+    document.getElementById('spotifyPlayIcon').textContent = espState.spotifyPlaying ? 'PLAY' : 'PAUSE';
     setScreenByIndex(SCREENS.SPOTIFY);
   } else if (cmd.startsWith('REACT:')) {
     const rx = cmd.substring(6);
     document.getElementById('arcadeReactionCode').textContent = `REACT:${rx}`;
-    const emojiMap = { THINK: '🤔', WIN: '🏆', LOSE: '💀', DRAW: '🤝', NORMAL: '😊' };
-    document.getElementById('arcadeReactionEmoji').textContent = emojiMap[rx] || '😊';
+    const labelMap = { THINK: 'THINK', WIN: 'WIN', LOSE: 'LOSE', DRAW: 'DRAW', NORMAL: 'OK' };
+    document.getElementById('arcadeReactionEmoji').textContent = labelMap[rx] || 'OK';
     if (rx === 'THINK') { espState.mood = MOODS.THINKING; triggerHaptic('CLICK'); }
     else if (rx === 'WIN') { espState.mood = MOODS.WIN; triggerHaptic('HAPPY'); }
     else if (rx === 'LOSE') { espState.mood = MOODS.LOSE; triggerHaptic('SAD'); }
@@ -829,7 +1027,7 @@ function setScreenByIndex(idx) {
 function setEspAutoCycle(enabled) {
   espState.espAutoCycle = enabled;
   const btn = document.getElementById('espAutoCycleBtn');
-  btn.textContent = enabled ? '🔄 Cycle: ON' : '🔄 Cycle: OFF';
+  btn.textContent = enabled ? 'Cycle: ON' : 'Cycle: OFF';
   btn.classList.toggle('active', enabled);
   sendToHardware(`AUTO:${enabled ? 'ON' : 'OFF'}`);
 }
@@ -929,7 +1127,7 @@ function stopAutoDemo() {
   demoTimers.forEach(clearTimeout);
   demoTimers = [];
   const btn = document.getElementById('autoDemoBtn');
-  btn.textContent = '🎬 Demo';
+  btn.textContent = 'Demo';
   btn.classList.remove('running');
   updateTransportUi();
 }
@@ -986,7 +1184,18 @@ moodChips.forEach((chip) => {
   });
 });
 
-// --- Spotify Controls ---
+// --- Laptop Media Notification Sync + Spotify Controls ---
+let laptopMediaSyncEnabled = true;
+let lastLaptopMediaKey = '';
+
+document.getElementById('laptopMediaSyncBtn').addEventListener('click', () => {
+  laptopMediaSyncEnabled = !laptopMediaSyncEnabled;
+  const btn = document.getElementById('laptopMediaSyncBtn');
+  btn.textContent = laptopMediaSyncEnabled ? 'Laptop: ON' : 'Laptop: OFF';
+  btn.classList.toggle('active', laptopMediaSyncEnabled);
+  if (laptopMediaSyncEnabled) lastLaptopMediaKey = '';
+});
+
 document.getElementById('spotifyPlayToggleBtn').addEventListener('click', () => {
   const nextState = !espState.spotifyPlaying;
   handleCommand(`SPOT:${espState.spotifyTrack}|${espState.spotifyArtist}|${nextState ? 'PLAY' : 'PAUSE'}`);
@@ -1029,13 +1238,13 @@ document.getElementById('syncWeatherBtn').addEventListener('click', async () => 
     document.getElementById('weatherCondVal').textContent = 'Sunny';
     handleCommand('WEATH:22|Sunny');
   }
-  btn.textContent = '🔄 Sync Live';
+  btn.textContent = 'Sync Live';
 });
 
 // --- Nudge Sender ---
 document.getElementById('sendNudgeBtn').addEventListener('click', () => {
   const input = document.getElementById('nudgeInput');
-  const msg = input.value.trim() || 'Thinking of you! 💖';
+  const msg = input.value.trim() || 'Thinking of you!';
   handleCommand(`NUDGE:${msg}`);
   input.value = '';
 });
@@ -1307,7 +1516,7 @@ cells.forEach((cell) => {
       gameOver = true;
       userWins++;
       document.getElementById('userScore').textContent = userWins;
-      gameStatus.textContent = 'You Win! 🎉';
+      gameStatus.textContent = 'You Win!';
       handleCommand('REACT:WIN');
       return;
     }
@@ -1315,7 +1524,7 @@ cells.forEach((cell) => {
       gameOver = true;
       ties++;
       document.getElementById('tieScore').textContent = ties;
-      gameStatus.textContent = "It's a Draw! 🤝";
+      gameStatus.textContent = "It's a Draw!";
       handleCommand('REACT:DRAW');
       return;
     }
@@ -1339,7 +1548,7 @@ function makeAiMove() {
       gameOver = true;
       aiWins++;
       document.getElementById('aiScore').textContent = aiWins;
-      gameStatus.textContent = 'Buddy Wins! 🤖';
+      gameStatus.textContent = 'Buddy Wins!';
       handleCommand('REACT:LOSE');
       return;
     }
@@ -1347,7 +1556,7 @@ function makeAiMove() {
       gameOver = true;
       ties++;
       document.getElementById('tieScore').textContent = ties;
-      gameStatus.textContent = "It's a Draw! 🤝";
+      gameStatus.textContent = "It's a Draw!";
       handleCommand('REACT:DRAW');
       return;
     }

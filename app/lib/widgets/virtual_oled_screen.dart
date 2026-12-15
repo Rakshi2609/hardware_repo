@@ -119,6 +119,16 @@ class _OledPainter extends CustomPainter {
     _drawPetMood(canvas, mood, paint);
   }
 
+  void _drawPixelHeart(Canvas canvas, int x, int y, Paint paint) {
+    _drawPixel(canvas, x, y, paint);
+    _drawPixel(canvas, x + 1, y, paint);
+    _drawPixel(canvas, x + 4, y, paint);
+    _drawPixel(canvas, x + 5, y, paint);
+    _drawHorizontalLine(canvas, x, y + 1, 6, paint);
+    _drawHorizontalLine(canvas, x + 1, y + 2, 4, paint);
+    _drawHorizontalLine(canvas, x + 2, y + 3, 2, paint);
+  }
+
   void _drawPetMood(Canvas canvas, String mood, Paint paint) {
     int cx = 64;
     int cy = 36;
@@ -126,28 +136,81 @@ class _OledPainter extends CustomPainter {
     // Body outline
     _drawRoundRectPixels(canvas, cx - 22, cy - 14, 44, 28, 6, paint);
 
-    if (mood == "HAPPY" || mood == "WIN") {
-      // ^ ^ Eyes
+    if (mood == "HAPPY") {
       _drawLinePixels(canvas, cx - 14, cy - 4, cx - 10, cy - 8, paint);
       _drawLinePixels(canvas, cx - 10, cy - 8, cx - 6, cy - 4, paint);
       _drawLinePixels(canvas, cx + 6, cy - 4, cx + 10, cy - 8, paint);
       _drawLinePixels(canvas, cx + 10, cy - 8, cx + 14, cy - 4, paint);
-      // Smile
+      _drawHorizontalLine(canvas, cx - 16, cy + 1, 3, paint);
+      _drawHorizontalLine(canvas, cx + 13, cy + 1, 3, paint);
       _drawCirclePixels(canvas, cx, cy + 2, 4, paint);
-    } else if (mood == "SAD" || mood == "LOSE") {
-      // Sad eyes and frown
+      _drawPixelHeart(canvas, cx + 26, cy - 10, paint);
+    } else if (mood == "WIN") {
+      _drawLinePixels(canvas, cx - 14, cy - 8, cx - 8, cy - 5, paint);
+      _drawLinePixels(canvas, cx - 8, cy - 5, cx - 14, cy - 2, paint);
+      _drawLinePixels(canvas, cx + 14, cy - 8, cx + 8, cy - 5, paint);
+      _drawLinePixels(canvas, cx + 8, cy - 5, cx + 14, cy - 2, paint);
+      _drawRectPixels(canvas, cx - 4, cy + 2, 9, 5, paint);
+      _drawPixel(canvas, cx - 28, cy - 10, paint);
+      _drawPixel(canvas, cx + 28, cy - 10, paint);
+    } else if (mood == "LOVE") {
+      _drawPixelHeart(canvas, cx - 14, cy - 7, paint);
+      _drawPixelHeart(canvas, cx + 8, cy - 7, paint);
+      _drawCirclePixels(canvas, cx, cy + 3, 3, paint);
+      _drawPixelHeart(canvas, cx + 26, cy - 9, paint);
+    } else if (mood == "EXCITED") {
+      _drawRectPixels(canvas, cx - 14, cy - 8, 7, 7, paint);
+      _drawRectPixels(canvas, cx + 7, cy - 8, 7, 7, paint);
+      _drawRectPixels(canvas, cx - 4, cy + 2, 8, 5, paint);
+    } else if (mood == "COOL") {
+      _drawRectPixels(canvas, cx - 16, cy - 8, 12, 6, paint);
+      _drawRectPixels(canvas, cx + 4, cy - 8, 12, 6, paint);
+      _drawHorizontalLine(canvas, cx - 4, cy - 6, 8, paint);
+      _drawLinePixels(canvas, cx - 4, cy + 5, cx + 6, cy + 3, paint);
+    } else if (mood == "WINK") {
+      _drawCirclePixels(canvas, cx - 10, cy - 4, 3, paint);
+      _drawHorizontalLine(canvas, cx + 6, cy - 4, 8, paint);
+      _drawCirclePixels(canvas, cx, cy + 3, 3, paint);
+    } else if (mood == "ANGRY") {
+      _drawLinePixels(canvas, cx - 15, cy - 9, cx - 6, cy - 6, paint);
+      _drawLinePixels(canvas, cx + 15, cy - 9, cx + 6, cy - 6, paint);
+      _drawRectPixels(canvas, cx - 13, cy - 4, 4, 4, paint);
+      _drawRectPixels(canvas, cx + 9, cy - 4, 4, 4, paint);
+      _drawLinePixels(canvas, cx - 6, cy + 5, cx + 6, cy + 3, paint);
+    } else if (mood == "SURPRISED") {
+      _drawCirclePixels(canvas, cx - 10, cy - 4, 4, paint);
+      _drawCirclePixels(canvas, cx + 10, cy - 4, 4, paint);
+      _drawCirclePixels(canvas, cx, cy + 5, 3, paint);
+      _drawLinePixels(canvas, cx + 27, cy - 10, cx + 27, cy - 4, paint);
+      _drawPixel(canvas, cx + 27, cy - 2, paint);
+    } else if (mood == "SLEEPY") {
+      _drawHorizontalLine(canvas, cx - 14, cy - 4, 8, paint);
+      _drawHorizontalLine(canvas, cx + 6, cy - 4, 8, paint);
+      _drawSimpleText(canvas, "zZ", cx + 24, cy - 12, paint, scale: 0.9);
+    } else if (mood == "LONELY") {
+      _drawLinePixels(canvas, cx - 14, cy - 7, cx - 6, cy - 9, paint);
+      _drawLinePixels(canvas, cx + 6, cy - 9, cx + 14, cy - 7, paint);
+      _drawPixel(canvas, cx - 10, cy - 4, paint);
+      _drawPixel(canvas, cx + 10, cy - 4, paint);
+      _drawHorizontalLine(canvas, cx - 4, cy + 5, 8, paint);
+      _drawLinePixels(canvas, cx - 28, cy - 8, cx - 28, cy - 5, paint);
+    } else if (mood == "SAD") {
       _drawCirclePixels(canvas, cx - 10, cy - 4, 3, paint);
       _drawCirclePixels(canvas, cx + 10, cy - 4, 3, paint);
       _drawLinePixels(canvas, cx - 6, cy + 6, cx + 6, cy + 6, paint);
-      // Tear
       _drawPixel(canvas, cx - 12, cy + 4, paint);
+      _drawPixel(canvas, cx + 12, cy + 4, paint);
+    } else if (mood == "LOSE") {
+      _drawLinePixels(canvas, cx - 13, cy - 7, cx - 7, cy - 1, paint);
+      _drawLinePixels(canvas, cx - 7, cy - 7, cx - 13, cy - 1, paint);
+      _drawLinePixels(canvas, cx + 7, cy - 7, cx + 13, cy - 1, paint);
+      _drawLinePixels(canvas, cx + 13, cy - 7, cx + 7, cy - 1, paint);
+      _drawHorizontalLine(canvas, cx - 5, cy + 5, 10, paint);
     } else if (mood == "DIZZY") {
-      // Spiral / square eyes
       _drawRectPixels(canvas, cx - 13, cy - 6, 7, 7, paint);
       _drawPixel(canvas, cx - 10, cy - 3, paint);
       _drawRectPixels(canvas, cx + 6, cy - 6, 7, 7, paint);
       _drawPixel(canvas, cx + 9, cy - 3, paint);
-      // Wavy mouth
       _drawLinePixels(canvas, cx - 5, cy + 4, cx + 5, cy + 4, paint);
     } else if (mood == "THINKING") {
       _drawCirclePixels(canvas, cx - 10, cy - 4, 3, paint);
@@ -155,7 +218,6 @@ class _OledPainter extends CustomPainter {
       _drawPixel(canvas, cx + 20, cy - 10, paint);
       _drawPixel(canvas, cx + 24, cy - 14, paint);
     } else {
-      // Normal blinking eyes
       _drawCirclePixels(canvas, cx - 10, cy - 4, 3, paint);
       _drawCirclePixels(canvas, cx + 10, cy - 4, 3, paint);
       _drawLinePixels(canvas, cx - 4, cy + 4, cx + 4, cy + 4, paint);
