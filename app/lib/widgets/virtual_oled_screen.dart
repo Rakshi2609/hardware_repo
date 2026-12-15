@@ -133,7 +133,9 @@ class _OledPainter extends CustomPainter {
     int cx = 64;
     int cy = 36;
 
-    // Body outline
+    // Rabbit ears + body outline
+    _drawRectPixels(canvas, cx - 13, cy - 25, 6, 11, paint);
+    _drawRectPixels(canvas, cx + 7, cy - 25, 6, 11, paint);
     _drawRoundRectPixels(canvas, cx - 22, cy - 14, 44, 28, 6, paint);
 
     if (mood == "HAPPY") {

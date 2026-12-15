@@ -650,7 +650,11 @@ function renderPetScreen() {
     cy += Math.round(Math.sin(tick / 240));
   }
 
-  // Head box with rounded corner notches
+  // Rabbit ears + head box
+  oledCtx.strokeRect(cx - 14, cy - 27, 7, 12);
+  oledCtx.strokeRect(cx + 7, cy - 27, 7, 12);
+  oledCtx.fillRect(cx - 12, cy - 24, 3, 7);
+  oledCtx.fillRect(cx + 9, cy - 24, 3, 7);
   oledCtx.strokeRect(cx - 24, cy - 15, 48, 30);
 
   switch (espState.mood) {
@@ -1258,7 +1262,7 @@ let studioFrames = [];
 let studioFrameIdx = 0;
 let studioPlaying = true;
 let studioFps = 12;
-let studioBinName = 'web_heart.bin';
+let studioBinName = 'web_rabbit.bin';
 
 function generateSampleFrames(type) {
   const frames = [];
@@ -1267,7 +1271,29 @@ function generateSampleFrames(type) {
     const frame = new Array(128 * 64).fill(false);
     const phase = (f * 2 * Math.PI) / numFrames;
 
-    if (type === 'heart') {
+    if (type === 'rabbit') {
+      const cx = 64;
+      const cy = 38 + Math.round(Math.sin(phase) * 4);
+      const setPx = (px, py) => {
+        if (px >= 0 && px < 128 && py >= 0 && py < 64) frame[py * 128 + px] = true;
+      };
+      // Long rabbit ears
+      for (let y = cy - 26; y <= cy - 11; y++) {
+        for (let x = cx - 11; x <= cx - 6; x++) setPx(x, y);
+        for (let x = cx + 6; x <= cx + 11; x++) setPx(x, y);
+      }
+      // Head circle
+      for (let y = cy - 12; y <= cy + 12; y++) {
+        for (let x = cx - 14; x <= cx + 14; x++) {
+          const d = Math.hypot(x - cx, y - cy);
+          if (d >= 11 && d <= 13.5) setPx(x, y);
+        }
+      }
+      // Eyes & nose
+      setPx(cx - 5, cy - 3); setPx(cx - 4, cy - 3);
+      setPx(cx + 4, cy - 3); setPx(cx + 5, cy - 3);
+      setPx(cx, cy + 2);
+    } else if (type === 'heart') {
       const scale = 1.3 + 0.3 * Math.sin(phase);
       const cx = 64;
       const cy = 30;
@@ -1304,7 +1330,7 @@ function generateSampleFrames(type) {
   return frames;
 }
 
-studioFrames = generateSampleFrames('heart');
+studioFrames = generateSampleFrames('rabbit');
 espState.customAnimation = studioFrames;
 
 function packFramesToBin(frames, fps) {
@@ -1404,7 +1430,7 @@ setInterval(() => {
 
 document.getElementById('studioPlayBtn').addEventListener('click', (e) => {
   studioPlaying = !studioPlaying;
-  e.target.textContent = studioPlaying ? '⏸' : '▶';
+  e.target.textContent = studioPlaying ? 'II' : 'PLAY';
 });
 
 document.getElementById('frameScrubber').addEventListener('input', (e) => {
