@@ -1664,3 +1664,137 @@ input:checked + .slider:before { transform: translateX(16px); }
 }
 .nav-item { color: #64748B !important; }
 .nav-item.active { color: #2563EB !important; }
+
+/* Fix dark remnants & polish phone + hardware look */
+.app-content {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.app-content::-webkit-scrollbar {
+  display: none;
+}
+
+.spotify-track-box {
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
+  border: 1px solid #BFDBFE !important;
+  border-radius: 14px !important;
+}
+.track-play-icon {
+  background: linear-gradient(135deg, #4BA3FF, #2563EB) !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px !important;
+  font-weight: 800;
+  padding: 6px 8px;
+}
+
+.telemetry-item {
+  background: #F4F8FF !important;
+  border: 1px solid #DBEAFE !important;
+  border-radius: 12px !important;
+}
+.tel-val {
+  color: #1E3A8A !important;
+}
+.tel-val.val-good {
+  color: #15803D !important;
+}
+
+.status-row {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+}
+
+.battery-tile {
+  justify-content: space-between;
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+}
+
+.mood-chips {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 6px !important;
+  padding: 2px 2px 6px 2px !important;
+  scrollbar-width: none;
+}
+.mood-chips::-webkit-scrollbar {
+  display: none;
+}
+.mood-chip {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  border-radius: 999px !important;
+  padding: 7px 13px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  height: auto !important;
+}
+
+.card-icon {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px !important;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #EFF6FF;
+  color: #2563EB !important;
+  border: 1px solid #BFDBFE;
+}
+
+.ble-pill {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(37, 99, 235, 0.25) !important;
+  color: #1E40AF !important;
+  box-shadow: 0 2px 8px rgba(30, 64, 175, 0.08);
+}
+.ble-pill.connected {
+  background: #DCFCE7 !important;
+  border-color: #86EFAC !important;
+  color: #166534 !important;
+}
+
+.keychain-body {
+  background: linear-gradient(145deg, #1E293B 0%, #0F172A 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  box-shadow:
+    0 24px 55px rgba(30, 64, 175, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+.oled-container {
+  background: #020617 !important;
+  border: 2px solid rgba(96, 165, 250, 0.35) !important;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.16) !important;
+}
+
+.sensor-btn {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border: 1px solid rgba(96, 165, 250, 0.35) !important;
+  color: #F8FAFC !important;
+}
+.sensor-btn:hover {
+  border-color: #60A5FA !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.25) !important;
+}
+
+.serial-monitor {
+  background: #0F172A !important;
+  border: 1px solid rgba(37, 99, 235, 0.2) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+.reaction-banner {
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
+  border: 1px solid #93C5FD !important;
+}
+.reaction-emoji {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border-color: #1D4ED8 !important;
+}
+.reaction-label { color: #475569 !important; }
+.reaction-code { color: #1E40AF !important; }
