@@ -1667,11 +1667,33 @@ input:checked + .slider:before { transform: translateX(16px); }
 
 /* Fix dark remnants & polish phone + hardware look */
 .app-content {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  min-width: 0 !important;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 .app-content::-webkit-scrollbar {
   display: none;
+}
+
+.status-row {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.mood-chips {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  gap: 6px !important;
+  padding: 2px 2px 6px 2px !important;
+  scrollbar-width: none;
 }
 
 .spotify-track-box {
