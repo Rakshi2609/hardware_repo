@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         SizedBox(height: 2),
                         Text(
                           "Royal light blue companion synced with your 128x64 OLED.",
-                          style: TextStyle(color: Color(0xFF0F172A)70, fontSize: 11),
+                          style: TextStyle(color: Colors.white70, fontSize: 11),
                         ),
                       ],
                     ),
