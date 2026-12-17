@@ -92,6 +92,12 @@ String MoodEngine::getMoodString() const {
         case MOOD_WIN:      return "WIN";
         case MOOD_LOSE:     return "LOSE";
         case MOOD_DRAW:     return "DRAW";
+        case MOOD_LOVE:     return "LOVE";
+        case MOOD_EXCITED:  return "EXCITED";
+        case MOOD_COOL:     return "COOL";
+        case MOOD_WINK:     return "WINK";
+        case MOOD_ANGRY:    return "ANGRY";
+        case MOOD_SURPRISED:return "SURPRISED";
         default:            return "NORMAL";
     }
 }

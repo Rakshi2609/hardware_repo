@@ -1356,46 +1356,77 @@ function packFramesToBin(frames, fps) {
   return out;
 }
 
-// Convert uploaded PNG/JPG image to 1-bit 128x64 using Floyd-Steinberg dithering
-document.getElementById('customImageInput').addEventListener('change', (evt) => {
+// Convert uploaded PNG/JPG or animated GIF to 1-bit 128x64 using Floyd-Steinberg dithering
+function ditherCanvasTo1Bit(octx, dither) {
+  const imgData = octx.getImageData(0, 0, 128, 64).data;
+  const gray = Array.from({ length: 64 }, (_, y) =>
+    Array.from({ length: 128 }, (_, x) => {
+      const idx = (y * 128 + x) * 4;
+      return 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+    })
+  );
+  const pixels = new Array(128 * 64).fill(false);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 128; x++) {
+      const oldPx = gray[y][x];
+      const newPx = oldPx >= 128 ? 255 : 0;
+      pixels[y * 128 + x] = newPx === 255;
+      if (dither) {
+        const err = oldPx - newPx;
+        if (x + 1 < 128) gray[y][x + 1] += err * (7 / 16);
+        if (x - 1 >= 0 && y + 1 < 64) gray[y + 1][x - 1] += err * (3 / 16);
+        if (y + 1 < 64) gray[y + 1][x] += err * (5 / 16);
+        if (x + 1 < 128 && y + 1 < 64) gray[y + 1][x + 1] += err * (1 / 16);
+      }
+    }
+  }
+  return pixels;
+}
+
+document.getElementById('customImageInput').addEventListener('change', async (evt) => {
   const file = evt.target.files[0];
   if (!file) return;
+  const dither = document.getElementById('ditherToggle').checked;
+  const off = document.createElement('canvas');
+  off.width = 128;
+  off.height = 64;
+  const octx = off.getContext('2d');
+
+  // Multi-frame animated GIF decoding when ImageDecoder is supported
+  if ((file.type === 'image/gif' || file.name.toLowerCase().endsWith('.gif')) && typeof ImageDecoder !== 'undefined') {
+    try {
+      const decoder = new ImageDecoder({ data: await file.arrayBuffer(), type: 'image/gif' });
+      await decoder.tracks.ready;
+      const track = decoder.tracks.selectedTrack;
+      const total = Math.min(24, track ? track.frameCount : 1);
+      const decodedFrames = [];
+      for (let i = 0; i < total; i++) {
+        const res = await decoder.decode({ frameIndex: i });
+        octx.fillStyle = '#000';
+        octx.fillRect(0, 0, 128, 64);
+        octx.drawImage(res.image, 0, 0, 128, 64);
+        res.image.close();
+        decodedFrames.push(ditherCanvasTo1Bit(octx, dither));
+      }
+      if (decodedFrames.length > 0) {
+        studioFrames = decodedFrames;
+        studioFrameIdx = 0;
+        studioBinName = file.name.replace(/\.[a-z0-9]+$/i, '') + '.bin';
+        renderStudioCanvas();
+        logSerial(`[STUDIO] Decoded ${decodedFrames.length}-frame GIF -> ${studioBinName}`);
+        return;
+      }
+    } catch (err) {
+      logSerial(`[STUDIO] GIF multi-frame fallback: ${err.message}`, 'info');
+    }
+  }
+
   const img = new Image();
   img.onload = () => {
-    const off = document.createElement('canvas');
-    off.width = 128;
-    off.height = 64;
-    const octx = off.getContext('2d');
     octx.fillStyle = '#000';
     octx.fillRect(0, 0, 128, 64);
     octx.drawImage(img, 0, 0, 128, 64);
-    const imgData = octx.getImageData(0, 0, 128, 64).data;
-
-    const gray = Array.from({ length: 64 }, (_, y) =>
-      Array.from({ length: 128 }, (_, x) => {
-        const idx = (y * 128 + x) * 4;
-        return 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-      })
-    );
-
-    const dither = document.getElementById('ditherToggle').checked;
-    const pixels = new Array(128 * 64).fill(false);
-    for (let y = 0; y < 64; y++) {
-      for (let x = 0; x < 128; x++) {
-        const oldPx = gray[y][x];
-        const newPx = oldPx >= 128 ? 255 : 0;
-        pixels[y * 128 + x] = newPx === 255;
-        if (dither) {
-          const err = oldPx - newPx;
-          if (x + 1 < 128) gray[y][x + 1] += err * (7 / 16);
-          if (x - 1 >= 0 && y + 1 < 64) gray[y + 1][x - 1] += err * (3 / 16);
-          if (y + 1 < 64) gray[y + 1][x] += err * (5 / 16);
-          if (x + 1 < 128 && y + 1 < 64) gray[y + 1][x + 1] += err * (1 / 16);
-        }
-      }
-    }
-
-    studioFrames = [pixels];
+    studioFrames = [ditherCanvasTo1Bit(octx, dither)];
     studioFrameIdx = 0;
     studioBinName = file.name.replace(/\.[a-z0-9]+$/i, '') + '.bin';
     document.getElementById('frameScrubber').max = 0;
@@ -1403,6 +1434,63 @@ document.getElementById('customImageInput').addEventListener('change', (evt) => 
     logSerial(`[STUDIO] Encoded ${file.name} -> 128x64 1-bit (${studioBinName})`);
   };
   img.src = URL.createObjectURL(file);
+});
+
+// --- Focus Timer (Pomodoro) ---
+let focusPresetSec = 25 * 60;
+let focusRemainingSec = focusPresetSec;
+let focusTimerId = null;
+
+function updateFocusDisplay() {
+  const m = String(Math.floor(focusRemainingSec / 60)).padStart(2, '0');
+  const s = String(focusRemainingSec % 60).padStart(2, '0');
+  const el = document.getElementById('focusTimerDisplay');
+  if (el) el.textContent = `${m}:${s}`;
+}
+
+document.querySelectorAll('[data-focus-min]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (focusTimerId) { clearInterval(focusTimerId); focusTimerId = null; }
+    document.querySelectorAll('[data-focus-min]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    focusPresetSec = parseInt(btn.getAttribute('data-focus-min'), 10) * 60;
+    focusRemainingSec = focusPresetSec;
+    document.getElementById('focusToggleBtn').textContent = 'Start Focus';
+    updateFocusDisplay();
+  });
+});
+
+document.getElementById('focusToggleBtn').addEventListener('click', () => {
+  const btn = document.getElementById('focusToggleBtn');
+  if (focusTimerId) {
+    clearInterval(focusTimerId);
+    focusTimerId = null;
+    btn.textContent = 'Resume Focus';
+    return;
+  }
+  btn.textContent = 'Pause Focus';
+  handleCommand('MOOD:THINKING');
+  focusTimerId = setInterval(() => {
+    focusRemainingSec--;
+    updateFocusDisplay();
+    if (focusRemainingSec <= 0) {
+      clearInterval(focusTimerId);
+      focusTimerId = null;
+      btn.textContent = 'Start Focus';
+      focusRemainingSec = focusPresetSec;
+      updateFocusDisplay();
+      handleCommand('REACT:WIN');
+      handleCommand('NUDGE:Focus Complete!');
+      triggerHaptic('HAPPY');
+    }
+  }, 1000);
+});
+
+document.getElementById('focusResetBtn').addEventListener('click', () => {
+  if (focusTimerId) { clearInterval(focusTimerId); focusTimerId = null; }
+  focusRemainingSec = focusPresetSec;
+  document.getElementById('focusToggleBtn').textContent = 'Start Focus';
+  updateFocusDisplay();
 });
 
 function renderStudioCanvas() {

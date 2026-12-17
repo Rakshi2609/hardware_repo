@@ -101,7 +101,8 @@ private:
     void renderNudgeModal();
     void renderMagic8Modal();
 
-    // Pet drawing helpers
+    // Pet drawing helpers (Rabbit companion)
+    void drawRabbitHead(int x, int y);
     void drawPetHappy(int x, int y, uint32_t tick);
     void drawPetNormal(int x, int y, uint32_t tick);
     void drawPetSleepy(int x, int y, uint32_t tick);
@@ -112,6 +113,12 @@ private:
     void drawPetWin(int x, int y, uint32_t tick);
     void drawPetLose(int x, int y, uint32_t tick);
     void drawPetDraw(int x, int y, uint32_t tick);
+    void drawPetLove(int x, int y, uint32_t tick);
+    void drawPetExcited(int x, int y, uint32_t tick);
+    void drawPetCool(int x, int y, uint32_t tick);
+    void drawPetWink(int x, int y, uint32_t tick);
+    void drawPetAngry(int x, int y, uint32_t tick);
+    void drawPetSurprised(int x, int y, uint32_t tick);
 };
 
 extern DisplayManager displayManager;

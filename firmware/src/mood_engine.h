@@ -12,7 +12,13 @@ enum MoodState {
     MOOD_THINKING,
     MOOD_WIN,
     MOOD_LOSE,
-    MOOD_DRAW
+    MOOD_DRAW,
+    MOOD_LOVE,
+    MOOD_EXCITED,
+    MOOD_COOL,
+    MOOD_WINK,
+    MOOD_ANGRY,
+    MOOD_SURPRISED
 };
 
 class MoodEngine {

@@ -332,18 +332,33 @@ void DisplayManager::renderPetScreen() {
         case MOOD_SAD:      drawPetSad(64, 38, tick); break;
         case MOOD_DIZZY:    drawPetDizzy(64, 38, tick); break;
         case MOOD_THINKING: drawPetThinking(64, 38, tick); break;
-        case MOOD_WIN:      drawPetWin(64, 38, tick); break;
-        case MOOD_LOSE:     drawPetLose(64, 38, tick); break;
-        case MOOD_DRAW:     drawPetDraw(64, 38, tick); break;
+        case MOOD_WIN:      drawPetWin(64, 40, tick); break;
+        case MOOD_LOSE:     drawPetLose(64, 40, tick); break;
+        case MOOD_DRAW:     drawPetDraw(64, 40, tick); break;
+        case MOOD_LOVE:     drawPetLove(64, 40, tick); break;
+        case MOOD_EXCITED:  drawPetExcited(64, 40, tick); break;
+        case MOOD_COOL:     drawPetCool(64, 40, tick); break;
+        case MOOD_WINK:     drawPetWink(64, 40, tick); break;
+        case MOOD_ANGRY:    drawPetAngry(64, 40, tick); break;
+        case MOOD_SURPRISED:drawPetSurprised(64, 40, tick); break;
     }
+}
+
+void DisplayManager::drawRabbitHead(int x, int y) {
+    // Rabbit ears
+    display.drawRoundRect(x - 14, y - 26, 7, 13, 3, SSD1306_WHITE);
+    display.drawRoundRect(x + 7, y - 26, 7, 13, 3, SSD1306_WHITE);
+    display.fillRect(x - 12, y - 23, 3, 7, SSD1306_WHITE);
+    display.fillRect(x + 9, y - 23, 3, 7, SSD1306_WHITE);
+    // Head
+    display.drawRoundRect(x - 22, y - 14, 44, 28, 8, SSD1306_WHITE);
 }
 
 void DisplayManager::drawPetHappy(int x, int y, uint32_t tick) {
     int bounce = ((tick / 200) % 2) ? 1 : -1;
     int cy = y + bounce;
 
-    // Body
-    display.drawRoundRect(x - 22, cy - 14, 44, 28, 8, SSD1306_WHITE);
+    drawRabbitHead(x, cy);
 
     // Happy curved eyes ^ ^
     display.drawLine(x - 14, cy - 4, x - 10, cy - 8, SSD1306_WHITE);
@@ -498,7 +513,7 @@ void DisplayManager::drawPetLose(int x, int y, uint32_t tick) {
 }
 
 void DisplayManager::drawPetDraw(int x, int y, uint32_t tick) {
-    display.drawRoundRect(x - 22, y - 14, 44, 28, 8, SSD1306_WHITE);
+    drawRabbitHead(x, y);
 
     // Neutral straight eyes
     display.drawFastHLine(x - 12, y - 4, 6, SSD1306_WHITE);
@@ -510,6 +525,58 @@ void DisplayManager::drawPetDraw(int x, int y, uint32_t tick) {
     // Shrug arms
     display.drawLine(x - 28, y - 2, x - 23, y + 4, SSD1306_WHITE);
     display.drawLine(x + 23, y + 4, x + 28, y - 2, SSD1306_WHITE);
+}
+
+void DisplayManager::drawPetLove(int x, int y, uint32_t tick) {
+    int cy = y + (((tick / 240) % 2) ? 1 : 0);
+    drawRabbitHead(x, cy);
+    display.drawBitmap(x - 14, cy - 7, ICON_HEART, 8, 6, SSD1306_WHITE);
+    display.drawBitmap(x + 6, cy - 7, ICON_HEART, 8, 6, SSD1306_WHITE);
+    display.drawCircle(x, cy + 3, 3, SSD1306_WHITE);
+    display.drawBitmap(x + 25, cy - 12 - ((tick / 160) % 5), ICON_HEART, 8, 6, SSD1306_WHITE);
+}
+
+void DisplayManager::drawPetExcited(int x, int y, uint32_t tick) {
+    int cy = y + (((tick / 120) % 2) ? -2 : 1);
+    drawRabbitHead(x, cy);
+    display.drawRect(x - 15, cy - 8, 8, 8, SSD1306_WHITE);
+    display.drawRect(x + 7, cy - 8, 8, 8, SSD1306_WHITE);
+    display.fillRect(x - 12, cy - 5, 3, 3, SSD1306_WHITE);
+    display.fillRect(x + 10, cy - 5, 3, 3, SSD1306_WHITE);
+    display.fillRect(x - 5, cy + 3, 10, 5, SSD1306_WHITE);
+}
+
+void DisplayManager::drawPetCool(int x, int y, uint32_t tick) {
+    drawRabbitHead(x, y);
+    display.fillRect(x - 17, y - 8, 13, 6, SSD1306_WHITE);
+    display.fillRect(x + 4, y - 8, 13, 6, SSD1306_WHITE);
+    display.drawFastHLine(x - 4, y - 6, 8, SSD1306_WHITE);
+    display.drawLine(x - 4, y + 5, x + 5, y + 3, SSD1306_WHITE);
+}
+
+void DisplayManager::drawPetWink(int x, int y, uint32_t tick) {
+    drawRabbitHead(x, y);
+    display.fillCircle(x - 10, y - 4, 3, SSD1306_WHITE);
+    display.drawFastHLine(x + 6, y - 4, 8, SSD1306_WHITE);
+    display.drawCircle(x, y + 3, 3, SSD1306_WHITE);
+}
+
+void DisplayManager::drawPetAngry(int x, int y, uint32_t tick) {
+    drawRabbitHead(x, y);
+    display.drawLine(x - 16, y - 10, x - 6, y - 6, SSD1306_WHITE);
+    display.drawLine(x + 16, y - 10, x + 6, y - 6, SSD1306_WHITE);
+    display.fillRect(x - 13, y - 4, 5, 4, SSD1306_WHITE);
+    display.fillRect(x + 8, y - 4, 5, 4, SSD1306_WHITE);
+    display.drawLine(x - 6, y + 5, x + 6, y + 3, SSD1306_WHITE);
+}
+
+void DisplayManager::drawPetSurprised(int x, int y, uint32_t tick) {
+    drawRabbitHead(x, y);
+    display.drawCircle(x - 10, y - 4, 4, SSD1306_WHITE);
+    display.drawCircle(x + 10, y - 4, 4, SSD1306_WHITE);
+    display.drawCircle(x, y + 5, 3, SSD1306_WHITE);
+    display.drawFastVLine(x + 28, y - 11, 6, SSD1306_WHITE);
+    display.drawPixel(x + 28, y - 3, SSD1306_WHITE);
 }
 
 void DisplayManager::renderCustomAnimScreen() {
