@@ -165,6 +165,12 @@ void BleManager::handleCommand(const String& cmd) {
         else if (m == "WIN") moodEngine.setMood(MOOD_WIN, 4500);
         else if (m == "LOSE") moodEngine.setMood(MOOD_LOSE, 4500);
         else if (m == "DRAW") moodEngine.setMood(MOOD_DRAW, 3500);
+        else if (m == "LOVE") moodEngine.setMood(MOOD_LOVE, 0);
+        else if (m == "EXCITED") moodEngine.setMood(MOOD_EXCITED, 0);
+        else if (m == "COOL") moodEngine.setMood(MOOD_COOL, 0);
+        else if (m == "WINK") moodEngine.setMood(MOOD_WINK, 0);
+        else if (m == "ANGRY") moodEngine.setMood(MOOD_ANGRY, 0);
+        else if (m == "SURPRISED") moodEngine.setMood(MOOD_SURPRISED, 0);
         else moodEngine.setMood(MOOD_NORMAL, 0);
         displayManager.setScreen(SCREEN_PET);
     } else if (cmd.startsWith("SCREEN:")) {

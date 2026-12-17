@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/keychain_state.dart';
@@ -20,6 +21,11 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _artistController = TextEditingController();
   bool _notificationPermissionGranted = false;
 
+  Timer? _focusTimer;
+  int _focusPresetSec = 25 * 60;
+  int _focusRemainingSec = 25 * 60;
+  bool _focusRunning = false;
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _focusTimer?.cancel();
     _nudgeController.dispose();
     _trackController.dispose();
     _artistController.dispose();
@@ -114,6 +121,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // 5. Send a Secret Nudge Card
             _buildSendNudgeCard(state),
+            const SizedBox(height: 16),
+
+            // 6. Focus Timer (Pomodoro) Card
+            _buildFocusTimerCard(),
             const SizedBox(height: 24),
           ],
         ),
@@ -727,6 +738,109 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
                 },
                 child: const Text("Buzz", style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFocusTimerCard() {
+    final m = (_focusRemainingSec ~/ 60).toString().padLeft(2, '0');
+    final s = (_focusRemainingSec % 60).toString().padLeft(2, '0');
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.timer_outlined, color: Color(0xFF2563EB), size: 18),
+              const SizedBox(width: 8),
+              const Text(
+                "Focus Timer (Pomodoro)",
+                style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+              const Spacer(),
+              Text(
+                "$m:$s",
+                style: const TextStyle(
+                  color: Color(0xFF2563EB),
+                  fontFamily: 'monospace',
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [25, 15, 5].map((mins) {
+              final selected = _focusPresetSec == mins * 60;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text("${mins}m"),
+                  selected: selected,
+                  onSelected: (_) {
+                    _focusTimer?.cancel();
+                    setState(() {
+                      _focusRunning = false;
+                      _focusPresetSec = mins * 60;
+                      _focusRemainingSec = _focusPresetSec;
+                    });
+                  },
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2563EB),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    if (_focusRunning) {
+                      _focusTimer?.cancel();
+                      setState(() => _focusRunning = false);
+                    } else {
+                      setState(() => _focusRunning = true);
+                      BleService().sendMood("THINKING");
+                      _focusTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+                        if (!mounted) {
+                          t.cancel();
+                          return;
+                        }
+                        setState(() {
+                          _focusRemainingSec--;
+                          if (_focusRemainingSec <= 0) {
+                            t.cancel();
+                            _focusRunning = false;
+                            _focusRemainingSec = _focusPresetSec;
+                            BleService().sendReaction("WIN");
+                            BleService().sendNudge("Focus Complete!");
+                          }
+                        });
+                      });
+                    }
+                  },
+                  child: Text(_focusRunning ? "Pause Focus" : "Start Focus"),
+                ),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                onPressed: () {
+                  _focusTimer?.cancel();
+                  setState(() {
+                    _focusRunning = false;
+                    _focusRemainingSec = _focusPresetSec;
+                  });
+                },
+                child: const Text("Reset"),
               ),
             ],
           ),
