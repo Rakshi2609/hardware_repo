@@ -134,13 +134,13 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0D10),
+      backgroundColor: const Color(0xFFEAF4FF),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: const Text(
           "GIF Studio & 1-Bit Encoder",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+          style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 18),
         ),
       ),
       body: SingleChildScrollView(
@@ -165,7 +165,7 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                   IconButton(
                     icon: Icon(
                       _isPlayingPreview ? Icons.pause_circle_filled : Icons.play_circle_filled,
-                      color: const Color(0xFF00F5D4),
+                      color: const Color(0xFF2563EB),
                       size: 28,
                     ),
                     onPressed: () {
@@ -179,8 +179,8 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                       value: _previewFrameIndex.toDouble(),
                       min: 0,
                       max: (_encodedAnim!.frameCount - 1).toDouble(),
-                      activeColor: const Color(0xFF00F5D4),
-                      inactiveColor: const Color(0xFF1F2430),
+                      activeColor: const Color(0xFF2563EB),
+                      inactiveColor: const Color(0xFFDBEAFE),
                       onChanged: (val) {
                         setState(() {
                           _previewFrameIndex = val.toInt();
@@ -209,7 +209,7 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                       const SizedBox(width: 8),
                       Text(
                         _encodedAnim != null ? _selectedFileName : "Select GIF / Image",
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                        style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                     ],
                   ),
@@ -252,7 +252,7 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                 children: [
                   const Text(
                     "Encoder Parameters",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                    style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                   const SizedBox(height: 8),
                   SwitchListTile(
@@ -260,14 +260,14 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                     title: const Text("Floyd-Steinberg Dithering", style: TextStyle(color: Color(0xFFCCD6F6), fontSize: 13)),
                     subtitle: const Text("Soft gradients via error diffusion", style: TextStyle(color: Color(0xFF8892B0), fontSize: 11)),
                     value: _enableDithering,
-                    activeColor: const Color(0xFF00F5D4),
+                    activeColor: const Color(0xFF2563EB),
                     onChanged: (val) {
                       setState(() {
                         _enableDithering = val;
                       });
                     },
                   ),
-                  const Divider(color: Color(0xFF1F2430)),
+                  const Divider(color: Color(0xFFDBEAFE)),
                   Row(
                     children: [
                       const Text("Target FPS:", style: TextStyle(color: Color(0xFFCCD6F6), fontSize: 13)),
@@ -278,7 +278,7 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                           max: 24,
                           divisions: 19,
                           label: "$_fps FPS",
-                          activeColor: const Color(0xFF00F5D4),
+                          activeColor: const Color(0xFF2563EB),
                           onChanged: (val) {
                             setState(() {
                               _fps = val.toInt();
@@ -287,7 +287,7 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                           },
                         ),
                       ),
-                      Text("$_fps", style: const TextStyle(color: Color(0xFF00F5D4), fontWeight: FontWeight.bold)),
+                      Text("$_fps", style: const TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.bold)),
                     ],
                   ),
                 ],
@@ -306,7 +306,7 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                       const SizedBox(width: 8),
                       const Text(
                         "Keychain Flash Storage (LittleFS)",
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                        style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                       const Spacer(),
                       Text(
@@ -320,7 +320,7 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       value: state.flashUsedBytes / state.flashTotalBytes,
-                      backgroundColor: const Color(0xFF1F2430),
+                      backgroundColor: const Color(0xFFDBEAFE),
                       valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF70EE9C)),
                       minHeight: 6,
                     ),
@@ -331,9 +331,9 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        const Text("Streaming to ESP32-C3...", style: TextStyle(color: Color(0xFF00F5D4), fontSize: 12)),
+                        const Text("Streaming to ESP32-C3...", style: TextStyle(color: Color(0xFF2563EB), fontSize: 12)),
                         const Spacer(),
-                        Text("${(state.uploadProgress * 100).round()}%", style: const TextStyle(color: Color(0xFF00F5D4), fontSize: 12, fontWeight: FontWeight.bold)),
+                        Text("${(state.uploadProgress * 100).round()}%", style: const TextStyle(color: Color(0xFF2563EB), fontSize: 12, fontWeight: FontWeight.bold)),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -341,8 +341,8 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
                       borderRadius: BorderRadius.circular(4),
                       child: LinearProgressIndicator(
                         value: state.uploadProgress,
-                        backgroundColor: const Color(0xFF1F2430),
-                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF00F5D4)),
+                        backgroundColor: const Color(0xFFDBEAFE),
+                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
                         minHeight: 6,
                       ),
                     ),
@@ -355,8 +355,8 @@ class _GifStudioScreenState extends State<GifStudioScreen> {
             // 5. Flash Stream Button
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF00F5D4),
-                foregroundColor: const Color(0xFF0B0D10),
+                backgroundColor: const Color(0xFF2563EB),
+                foregroundColor: const Color(0xFFEAF4FF),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 elevation: 4,

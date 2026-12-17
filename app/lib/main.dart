@@ -84,15 +84,15 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         children: _screens,
       ),
       bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF0E1218).withOpacity(0.95),
-          border: const Border(
-            top: BorderSide(color: Color(0xFF1F2430), width: 1),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            top: BorderSide(color: Color(0xFFDBEAFE), width: 1),
           ),
         ),
         child: NavigationBar(
-          backgroundColor: Colors.transparent,
-          indicatorColor: const Color(0xFF00F5D4).withOpacity(0.2),
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFFDBEAFE),
           selectedIndex: _currentIndex,
           onDestinationSelected: (index) {
             setState(() {
@@ -101,18 +101,18 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
           },
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined, color: Color(0xFF8892B0)),
-              selectedIcon: Icon(Icons.home, color: Color(0xFF00F5D4)),
+              icon: Icon(Icons.home_outlined, color: Color(0xFF64748B)),
+              selectedIcon: Icon(Icons.home, color: Color(0xFF2563EB)),
               label: 'Buddy',
             ),
             NavigationDestination(
-              icon: Icon(Icons.gif_box_outlined, color: Color(0xFF8892B0)),
-              selectedIcon: Icon(Icons.gif_box, color: Color(0xFF00F5D4)),
+              icon: Icon(Icons.gif_box_outlined, color: Color(0xFF64748B)),
+              selectedIcon: Icon(Icons.gif_box, color: Color(0xFF2563EB)),
               label: 'GIF Studio',
             ),
             NavigationDestination(
-              icon: Icon(Icons.sports_esports_outlined, color: Color(0xFF8892B0)),
-              selectedIcon: Icon(Icons.sports_esports, color: Color(0xFF00F5D4)),
+              icon: Icon(Icons.sports_esports_outlined, color: Color(0xFF64748B)),
+              selectedIcon: Icon(Icons.sports_esports, color: Color(0xFF2563EB)),
               label: 'Arcade',
             ),
           ],

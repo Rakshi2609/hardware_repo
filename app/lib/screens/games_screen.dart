@@ -549,13 +549,13 @@ class _GamesScreenState extends State<GamesScreen> {
     final state = Provider.of<KeychainState>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0D10),
+      backgroundColor: const Color(0xFFEAF4FF),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: const Text(
           "Arcade & Mini-Games",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+          style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 18),
         ),
       ),
       body: SingleChildScrollView(
@@ -564,13 +564,13 @@ class _GamesScreenState extends State<GamesScreen> {
         child: Column(
           children: [
             GlassCard(
-              borderColor: const Color(0xFF00F5D4),
+              borderColor: const Color(0xFF2563EB),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF00F5D4).withOpacity(0.15),
+                      color: const Color(0xFF2563EB).withOpacity(0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -579,7 +579,7 @@ class _GamesScreenState extends State<GamesScreen> {
                           : (_lastReaction == "LOSE"
                               ? "LOSE"
                               : (_lastReaction == "THINK" ? "THINK" : "OK")),
-                      style: const TextStyle(color: Color(0xFF00F5D4), fontSize: 12, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: Color(0xFF2563EB), fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -594,7 +594,7 @@ class _GamesScreenState extends State<GamesScreen> {
                         Text(
                           "Status: REACT:$_lastReaction",
                           style: const TextStyle(
-                            color: Color(0xFF00F5D4),
+                            color: Color(0xFF2563EB),
                             fontFamily: 'monospace',
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -635,17 +635,17 @@ class _GamesScreenState extends State<GamesScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
-                      color: active ? const Color(0xFF00F5D4).withOpacity(0.16) : const Color(0xFF131822),
+                      color: active ? const Color(0xFF2563EB).withOpacity(0.16) : const Color(0xFFFFFFFF),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: active ? const Color(0xFF00F5D4) : const Color(0xFF1F2430),
+                        color: active ? const Color(0xFF2563EB) : const Color(0xFFDBEAFE),
                       ),
                     ),
                     alignment: Alignment.centerLeft,
                     child: Text(
                       g.label,
                       style: TextStyle(
-                        color: active ? const Color(0xFF00F5D4) : const Color(0xFF8892B0),
+                        color: active ? const Color(0xFF2563EB) : const Color(0xFF8892B0),
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -701,7 +701,7 @@ class _GamesScreenState extends State<GamesScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            _buildScoreTile("YOU (X)", _playerWins, const Color(0xFF00F5D4)),
+            _buildScoreTile("YOU (X)", _playerWins, const Color(0xFF2563EB)),
             _buildScoreTile("TIES", _draws, const Color(0xFF8892B0)),
             _buildScoreTile("BUDDY (O)", _aiWins, const Color(0xFFFF4D6D)),
           ],
@@ -711,7 +711,7 @@ class _GamesScreenState extends State<GamesScreen> {
           padding: const EdgeInsets.all(12),
           child: Column(
             children: [
-              Text(_gameStatus, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(_gameStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 14),
               AspectRatio(
                 aspectRatio: 1,
@@ -724,16 +724,16 @@ class _GamesScreenState extends State<GamesScreen> {
                   itemBuilder: (context, index) {
                     String cell = _board[index];
                     Color cellColor = cell == "X"
-                        ? const Color(0xFF00F5D4)
+                        ? const Color(0xFF2563EB)
                         : (cell == "O" ? const Color(0xFFFF4D6D) : Colors.transparent);
                     return GestureDetector(
                       onTap: () => _handleCellTap(index),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0A0C10),
+                          color: const Color(0xFFF1F7FF),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: cell.isNotEmpty ? cellColor.withOpacity(0.5) : const Color(0xFF1F2430),
+                            color: cell.isNotEmpty ? cellColor.withOpacity(0.5) : const Color(0xFFDBEAFE),
                             width: 1.5,
                           ),
                         ),
@@ -750,7 +750,7 @@ class _GamesScreenState extends State<GamesScreen> {
               ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1F2430), foregroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDBEAFE), foregroundColor: Colors.white),
                 onPressed: _resetGame,
                 icon: const Icon(Icons.refresh, size: 18),
                 label: const Text("New Round"),
@@ -767,7 +767,7 @@ class _GamesScreenState extends State<GamesScreen> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text(_rpsStatus, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(_rpsStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
           Text("W: $_rpsW  |  D: $_rpsD  |  L: $_rpsL", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 14),
@@ -775,7 +775,7 @@ class _GamesScreenState extends State<GamesScreen> {
             spacing: 8,
             children: ["ROCK", "PAPER", "SCISSORS"].map((m) {
               return ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF131822), foregroundColor: const Color(0xFF00F5D4)),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFFFFF), foregroundColor: const Color(0xFF2563EB)),
                 onPressed: () => _playRps(m),
                 child: Text(m),
               );
@@ -791,7 +791,7 @@ class _GamesScreenState extends State<GamesScreen> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text(_guessStatus, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(_guessStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
           Text("Attempts: $_guessTries", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 12),
@@ -803,7 +803,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 child: TextField(
                   controller: _guessCtrl,
                   keyboardType: TextInputType.number,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Color(0xFF0F172A)),
                   decoration: const InputDecoration(hintText: "1-50", hintStyle: TextStyle(color: Color(0xFF5A647E))),
                 ),
               ),
@@ -833,7 +833,7 @@ class _GamesScreenState extends State<GamesScreen> {
       padding: const EdgeInsets.all(14),
       child: Column(
         children: [
-          Text(_memStatus, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(_memStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text("Moves: $_memMoves | Pairs: ${_memMatched.length ~/ 2}/6", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 12),
@@ -850,12 +850,12 @@ class _GamesScreenState extends State<GamesScreen> {
                 onTap: () => _tapMemory(i),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: isOpen ? const Color(0xFF00F5D4).withOpacity(0.16) : const Color(0xFF0A0C10),
+                    color: isOpen ? const Color(0xFF2563EB).withOpacity(0.16) : const Color(0xFFF1F7FF),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: isOpen ? const Color(0xFF00F5D4) : const Color(0xFF1F2430)),
+                    border: Border.all(color: isOpen ? const Color(0xFF2563EB) : const Color(0xFFDBEAFE)),
                   ),
                   alignment: Alignment.center,
-                  child: Text(isOpen ? _memDeck[i] : "?", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                  child: Text(isOpen ? _memDeck[i] : "?", style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 18)),
                 ),
               );
             },
@@ -870,12 +870,12 @@ class _GamesScreenState extends State<GamesScreen> {
   Widget _buildReflexCard() {
     final bg = _rxState == "go"
         ? const Color(0xFF70EE9C).withOpacity(0.25)
-        : (_rxState == "waiting" ? const Color(0xFFFF4D6D).withOpacity(0.2) : const Color(0xFF0A0C10));
+        : (_rxState == "waiting" ? const Color(0xFFFF4D6D).withOpacity(0.2) : const Color(0xFFF1F7FF));
     return GlassCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text(_rxStatus, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(_rxStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text("Best: ${_rxBestMs ?? '--'} ms", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 12),
@@ -884,9 +884,9 @@ class _GamesScreenState extends State<GamesScreen> {
             child: Container(
               width: double.infinity,
               height: 100,
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF00F5D4))),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFF2563EB))),
               alignment: Alignment.center,
-              child: Text(_rxPadLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+              child: Text(_rxPadLabel, style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 16)),
             ),
           ),
         ],
@@ -896,12 +896,12 @@ class _GamesScreenState extends State<GamesScreen> {
 
   Widget _buildSimonCard() {
     const labels = ["CYN", "RED", "BLU", "YLW"];
-    const colors = [Color(0xFF00F5D4), Color(0xFFFF4D6D), Color(0xFF4EA8DE), Color(0xFFFFD166)];
+    const colors = [Color(0xFF2563EB), Color(0xFFFF4D6D), Color(0xFF4EA8DE), Color(0xFFFFD166)];
     return GlassCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text(_simonStatus, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(_simonStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text("Round: ${_simonSeq.length}", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 12),
@@ -923,7 +923,7 @@ class _GamesScreenState extends State<GamesScreen> {
                     border: Border.all(color: colors[i], width: lit ? 2 : 1),
                   ),
                   alignment: Alignment.center,
-                  child: Text(labels[i], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  child: Text(labels[i], style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold)),
                 ),
               );
             }),
@@ -942,9 +942,9 @@ class _GamesScreenState extends State<GamesScreen> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text(_bjStatus, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(_bjStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          Text("You: $_bjPlayer = $ps", style: const TextStyle(color: Color(0xFF00F5D4), fontFamily: 'monospace')),
+          Text("You: $_bjPlayer = $ps", style: const TextStyle(color: Color(0xFF2563EB), fontFamily: 'monospace')),
           Text("Buddy: ${_bjOver ? '$_bjDealer = $ds' : '[${_bjDealer.first}, ?]'}", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 12),
           Row(
@@ -986,7 +986,7 @@ class _GamesScreenState extends State<GamesScreen> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text(_mathStatus, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(_mathStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text("Score: $_mathScore | Time: ${_mathTime}s", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 12),
@@ -998,7 +998,7 @@ class _GamesScreenState extends State<GamesScreen> {
                 child: TextField(
                   controller: _mathCtrl,
                   keyboardType: TextInputType.number,
-                  style: const TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Color(0xFF0F172A)),
                   onSubmitted: (_) => _submitMath(),
                   decoration: const InputDecoration(hintText: "Ans", hintStyle: TextStyle(color: Color(0xFF5A647E))),
                 ),
@@ -1019,7 +1019,7 @@ class _GamesScreenState extends State<GamesScreen> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          Text(_diceStatus, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+          Text(_diceStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
           Text("Wins: $_diceW | Losses: $_diceL", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 14),
@@ -1034,7 +1034,7 @@ class _GamesScreenState extends State<GamesScreen> {
       padding: const EdgeInsets.all(14),
       child: Column(
         children: [
-          Text(_whackStatus, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(_whackStatus, style: const TextStyle(color: Color(0xFF0F172A), fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text("Hits: $_whackHits | Time: ${_whackTime}s", style: const TextStyle(color: Color(0xFF8892B0), fontFamily: 'monospace')),
           const SizedBox(height: 12),
@@ -1057,12 +1057,12 @@ class _GamesScreenState extends State<GamesScreen> {
                 },
                 child: Container(
                   decoration: BoxDecoration(
-                    color: lit ? const Color(0xFF00F5D4).withOpacity(0.24) : const Color(0xFF0A0C10),
+                    color: lit ? const Color(0xFF2563EB).withOpacity(0.24) : const Color(0xFFF1F7FF),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: lit ? const Color(0xFF00F5D4) : const Color(0xFF1F2430)),
+                    border: Border.all(color: lit ? const Color(0xFF2563EB) : const Color(0xFFDBEAFE)),
                   ),
                   alignment: Alignment.center,
-                  child: Text(lit ? "HIT" : "--", style: TextStyle(color: lit ? const Color(0xFF00F5D4) : const Color(0xFF5A647E), fontWeight: FontWeight.bold)),
+                  child: Text(lit ? "HIT" : "--", style: TextStyle(color: lit ? const Color(0xFF2563EB) : const Color(0xFF5A647E), fontWeight: FontWeight.bold)),
                 ),
               );
             },
@@ -1078,7 +1078,7 @@ class _GamesScreenState extends State<GamesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF131822).withOpacity(0.8),
+        color: const Color(0xFFFFFFFF).withOpacity(0.8),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withOpacity(0.3), width: 1),
       ),
@@ -1086,7 +1086,7 @@ class _GamesScreenState extends State<GamesScreen> {
         children: [
           Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          Text("$score", style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+          Text("$score", style: const TextStyle(color: Color(0xFF0F172A), fontSize: 18, fontWeight: FontWeight.bold)),
         ],
       ),
     );
