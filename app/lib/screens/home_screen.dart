@@ -15,7 +15,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final TextEditingController _nudgeController = TextEditingController();
   final TextEditingController _trackController = TextEditingController();
   final TextEditingController _artistController = TextEditingController();
@@ -29,7 +29,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _checkPermissions();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkPermissions();
+    }
   }
 
   Future<void> _checkPermissions() async {
@@ -44,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _focusTimer?.cancel();
     _nudgeController.dispose();
     _trackController.dispose();
@@ -56,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final state = Provider.of<KeychainState>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0D10),
+      backgroundColor: const Color(0xFFEAF4FF),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -65,16 +74,16 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: const Color(0xFF00F5D4).withOpacity(0.12),
+                color: const Color(0xFF2563EB).withOpacity(0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.key, color: Color(0xFF00F5D4), size: 20),
+              child: const Icon(Icons.key, color: Color(0xFF2563EB), size: 20),
             ),
             const SizedBox(width: 10),
             const Text(
               "Smart Buddy",
               style: TextStyle(
-                color: Colors.white,
+                color: Color(0xFF0F172A),
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
                 letterSpacing: 0.5,
@@ -93,7 +102,55 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Virtual Keychain OLED Canvas Preview
+            // 1. Royal Light Blue Rabbit Hero Banner
+            Container(
+              padding: const EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: 14),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF4BA3FF), Color(0xFF2563EB)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF2563EB).withOpacity(0.22),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: const Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "FAV COMPANION: RABBIT",
+                          style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 0.8),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          "Smart Buddy Rabbit",
+                          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          "Royal light blue companion synced with your 128x64 OLED.",
+                          style: TextStyle(color: Color(0xFF0F172A)70, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Icon(Icons.cruelty_free, color: Colors.white, size: 42),
+                ],
+              ),
+            ),
+
+            // 1b. Virtual Keychain OLED Canvas Preview
             Center(
               child: VirtualOledScreen(state: state, scale: 2.3),
             ),
@@ -217,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 8),
           TextButton.icon(
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF00F5D4),
+              foregroundColor: const Color(0xFF2563EB),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             ),
             onPressed: () => BleService().resetBle(),
@@ -269,7 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Text(
                       "${state.batteryPercent}%",
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: Color(0xFF0F172A), fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -319,10 +376,10 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF00F5D4).withOpacity(0.2) : Colors.transparent,
+          color: isSelected ? const Color(0xFF2563EB).withOpacity(0.2) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00F5D4) : Colors.transparent,
+            color: isSelected ? const Color(0xFF2563EB) : Colors.transparent,
             width: 1,
           ),
         ),
@@ -331,12 +388,12 @@ class _HomeScreenState extends State<HomeScreen> {
             Icon(
               iconData,
               size: 16,
-              color: isSelected ? const Color(0xFF00F5D4) : const Color(0xFF8892B0),
+              color: isSelected ? const Color(0xFF2563EB) : const Color(0xFF8892B0),
             ),
             Text(
               moodName,
               style: TextStyle(
-                color: isSelected ? const Color(0xFF00F5D4) : const Color(0xFF8892B0),
+                color: isSelected ? const Color(0xFF2563EB) : const Color(0xFF8892B0),
                 fontSize: 9,
                 fontWeight: FontWeight.bold,
               ),
@@ -369,11 +426,11 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: const [
-              Icon(Icons.tv, color: Color(0xFF00F5D4), size: 18),
+              Icon(Icons.tv, color: Color(0xFF2563EB), size: 18),
               SizedBox(width: 8),
               Text(
                 "OLED Screen & Auto-Cycle Timeout",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14),
               ),
             ],
           ),
@@ -388,16 +445,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: selected ? const Color(0xFF00F5D4).withOpacity(0.18) : const Color(0xFF0A0C10),
+                    color: selected ? const Color(0xFF2563EB).withOpacity(0.18) : const Color(0xFFF1F7FF),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: selected ? const Color(0xFF00F5D4) : const Color(0xFF1F2430),
+                      color: selected ? const Color(0xFF2563EB) : const Color(0xFFDBEAFE),
                     ),
                   ),
                   child: Text(
                     s.$2,
                     style: TextStyle(
-                      color: selected ? const Color(0xFF00F5D4) : const Color(0xFFCCD6F6),
+                      color: selected ? const Color(0xFF2563EB) : const Color(0xFFCCD6F6),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -421,10 +478,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: selected ? const Color(0xFF70EE9C).withOpacity(0.18) : const Color(0xFF0A0C10),
+                    color: selected ? const Color(0xFF70EE9C).withOpacity(0.18) : const Color(0xFFF1F7FF),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: selected ? const Color(0xFF70EE9C) : const Color(0xFF1F2430),
+                      color: selected ? const Color(0xFF70EE9C) : const Color(0xFFDBEAFE),
                     ),
                   ),
                   child: Text(
@@ -461,17 +518,40 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(width: 10),
               const Text(
-                "Spotify Now Playing Bridge",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                "Music Bridge (Spotify / YT Music)",
+                style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14),
               ),
               const Spacer(),
               if (!_notificationPermissionGranted)
                 TextButton(
                   onPressed: () async {
-                    await SpotifyListener().requestPermission();
-                    _checkPermissions();
+                    final proceed = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text("Enable Music Notification Access"),
+                        content: const Text(
+                          "1. Tap Open Settings below.\n"
+                          "2. Find 'Smart Buddy' in Notification Access and turn it ON.\n\n"
+                          "On Android 13+: if Smart Buddy is greyed out, open Phone Settings -> Apps -> Smart Buddy -> top-right menu (3 dots) -> Allow restricted settings first.",
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text("Cancel"),
+                          ),
+                          ElevatedButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text("Open Settings"),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (proceed == true) {
+                      await SpotifyListener().requestPermission();
+                      _checkPermissions();
+                    }
                   },
-                  child: const Text("Grant Access", style: TextStyle(color: Color(0xFF00F5D4), fontSize: 12)),
+                  child: const Text("Grant Access", style: TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.bold, fontSize: 12)),
                 ),
             ],
           ),
@@ -479,9 +559,9 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF0A0C10),
+              color: const Color(0xFFF1F7FF),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF1F2430)),
+              border: Border.all(color: const Color(0xFFDBEAFE)),
             ),
             child: Row(
               children: [
@@ -508,7 +588,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         state.nowPlayingTrack,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                        style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 14),
                       ),
                       Text(
                         state.nowPlayingArtist,
@@ -528,16 +608,16 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: TextField(
                   controller: _trackController,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 12),
                   decoration: InputDecoration(
                     hintText: "Track name...",
                     hintStyle: const TextStyle(color: Color(0xFF5A647E), fontSize: 12),
                     filled: true,
-                    fillColor: const Color(0xFF0A0C10),
+                    fillColor: const Color(0xFFF1F7FF),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFF1F2430)),
+                      borderSide: const BorderSide(color: Color(0xFFDBEAFE)),
                     ),
                   ),
                 ),
@@ -546,16 +626,16 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: TextField(
                   controller: _artistController,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 12),
                   decoration: InputDecoration(
                     hintText: "Artist...",
                     hintStyle: const TextStyle(color: Color(0xFF5A647E), fontSize: 12),
                     filled: true,
-                    fillColor: const Color(0xFF0A0C10),
+                    fillColor: const Color(0xFFF1F7FF),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: const BorderSide(color: Color(0xFF1F2430)),
+                      borderSide: const BorderSide(color: Color(0xFFDBEAFE)),
                     ),
                   ),
                 ),
@@ -639,25 +719,25 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const Text(
                 "Open-Meteo Weather",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14),
               ),
               const SizedBox(height: 2),
               Text(
                 "${state.temperature}°C • ${state.weatherCondition}",
-                style: const TextStyle(color: Color(0xFF00F5D4), fontWeight: FontWeight.w600, fontSize: 13),
+                style: const TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.w600, fontSize: 13),
               ),
             ],
           ),
           const Spacer(),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF00F5D4).withOpacity(0.15),
-              foregroundColor: const Color(0xFF00F5D4),
+              backgroundColor: const Color(0xFF2563EB).withOpacity(0.15),
+              foregroundColor: const Color(0xFF2563EB),
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
-                side: const BorderSide(color: Color(0xFF00F5D4), width: 1),
+                side: const BorderSide(color: Color(0xFF2563EB), width: 1),
               ),
             ),
             onPressed: () async {
@@ -685,7 +765,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(width: 8),
               Text(
                 "Send a Secret Friend Nudge",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: 14),
               ),
             ],
           ),
@@ -696,17 +776,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: TextField(
                   controller: _nudgeController,
                   maxLength: 32,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
+                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
                   decoration: InputDecoration(
                     counterText: "",
                     hintText: "E.g. Thinking of you!",
                     hintStyle: const TextStyle(color: Color(0xFF5A647E), fontSize: 13),
                     filled: true,
-                    fillColor: const Color(0xFF0A0C10),
+                    fillColor: const Color(0xFFF1F7FF),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFF1F2430)),
+                      borderSide: const BorderSide(color: Color(0xFFDBEAFE)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
