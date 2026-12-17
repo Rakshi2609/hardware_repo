@@ -291,7 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _moodButton("HAPPY", Icons.sentiment_satisfied_alt, state),
                   _moodButton("LOVE", Icons.favorite_border, state),
                   _moodButton("EXCITED", Icons.bolt, state),
-                  _moodButton("COOL", Icons.sunglasses, state),
+                  _moodButton("COOL", Icons.star_outline, state),
                   _moodButton("WINK", Icons.tag_faces, state),
                   _moodButton("SURPRISED", Icons.priority_high, state),
                   _moodButton("THINKING", Icons.psychology, state),
