@@ -1603,6 +1603,19 @@ input:checked + .slider:before { transform: translateX(16px); }
   color: #1E3A8A;
 }
 
+.mode-btn:hover,
+.screen-chip:hover,
+.mood-chip:hover,
+.test-chip:hover,
+.sample-btn:hover,
+.game-pill:hover,
+.arcade-choice-btn:hover,
+.mini-btn:hover {
+  background: #DBEAFE !important;
+  border-color: #3898FF !important;
+  color: #1D4ED8 !important;
+}
+
 .mode-btn.active,
 .screen-chip.active,
 .mood-chip.active,
