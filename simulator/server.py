@@ -232,8 +232,12 @@ MPRIS = MprisWatcher()
 
 
 class SimulatorHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, directory=SIM_DIR, **kwargs):
         super().__init__(*args, directory=SIM_DIR, **kwargs)
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
 
     def log_message(self, format, *args):
         # Suppress noisy static asset access logs
