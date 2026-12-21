@@ -13,7 +13,7 @@
   <header class="app-header">
     <div class="header-content">
       <div class="logo-group">
-        <div class="logo-icon">🔑</div>
+        <div class="logo-icon">SB</div>
         <div>
           <h1>Smart Buddy Keychain</h1>
           <p class="subtitle">Web OLED Controller (BLE + USB), Hardware Simulator &amp; Interactive Demo</p>
@@ -23,12 +23,12 @@
       <div class="header-controls">
         <!-- New Feature: Simulation vs Live Hardware Switcher -->
         <div class="mode-switch" role="group" aria-label="Control Mode">
-          <button class="mode-btn" id="modeSimBtn" data-mode="simulation">🧪 Simulation</button>
-          <button class="mode-btn active" id="modeLiveBtn" data-mode="live">📡 Live OLED</button>
+          <button class="mode-btn" id="modeSimBtn" data-mode="simulation">Simulation</button>
+          <button class="mode-btn active" id="modeLiveBtn" data-mode="live">Live OLED</button>
         </div>
 
         <!-- Guided Auto Demo Toggle -->
-        <button class="demo-toggle-btn" id="autoDemoBtn">🎬 Demo</button>
+        <button class="demo-toggle-btn" id="autoDemoBtn">Demo</button>
       </div>
 
       <div class="header-stats">
@@ -53,13 +53,13 @@
 
       <!-- Direct Screen Switcher -->
       <div class="screen-bar">
-        <button class="screen-chip active" data-screen="CLOCK">🕒 Clock</button>
-        <button class="screen-chip" data-screen="WEATHER">☀️ Weather</button>
-        <button class="screen-chip" data-screen="SPOTIFY">🎵 Spotify</button>
-        <button class="screen-chip" data-screen="PET">🐾 Pet</button>
-        <button class="screen-chip" data-screen="ANIM">🎞️ Anim</button>
-        <button class="screen-chip auto-cycle-chip active" id="espAutoCycleBtn" title="Toggle 5s auto-cycle on ESP32">🔄 Cycle: ON</button>
-        <button class="screen-chip" id="espResetBtn" title="Reboot ESP32 & restart BLE advertising">♻️ Reset</button>
+        <button class="screen-chip active" data-screen="CLOCK">Clock</button>
+        <button class="screen-chip" data-screen="WEATHER">Weather</button>
+        <button class="screen-chip" data-screen="SPOTIFY">Music</button>
+        <button class="screen-chip" data-screen="PET">Pet</button>
+        <button class="screen-chip" data-screen="ANIM">Anim</button>
+        <button class="screen-chip auto-cycle-chip active" id="espAutoCycleBtn" title="Toggle 5s auto-cycle on ESP32">Cycle: ON</button>
+        <button class="screen-chip" id="espResetBtn" title="Reboot ESP32 & restart BLE advertising">Reset</button>
       </div>
 
       <!-- Physical Keychain Mockup -->
@@ -83,7 +83,7 @@
         <div class="hw-controls">
           <div class="sensor-unit">
             <button class="sensor-btn touch-btn" id="touchBtn">
-              <span class="sensor-icon">👆</span>
+              <span class="sensor-icon">CAP</span>
               <span class="sensor-label">TOUCH (GPIO 0)</span>
             </button>
             <div class="sensor-hint">Tap: Next Screen<br>Double: Pet • Hold: Sleep</div>
@@ -91,7 +91,7 @@
 
           <div class="sensor-unit">
             <button class="sensor-btn shake-btn" id="shakeBtn">
-              <span class="sensor-icon">📳</span>
+              <span class="sensor-icon">TILT</span>
               <span class="sensor-label">SHAKE (GPIO 1)</span>
             </button>
             <div class="sensor-hint">Shake: Dizzy / Magic 8-Ball<br>Mirrors to Real OLED</div>
@@ -151,7 +151,7 @@
           <!-- App Header -->
           <div class="phone-app-bar">
             <div class="app-bar-left">
-              <span class="app-bar-icon">🔑</span>
+              <span class="app-bar-icon">SB</span>
               <span class="app-bar-title">Smart Buddy</span>
             </div>
             <button class="ble-pill" id="blePill">
@@ -177,29 +177,38 @@
               <!-- Battery & Mood Selector -->
               <div class="status-row">
                 <div class="battery-tile">
-                  <span class="battery-icon">🔋</span>
+                  <span class="battery-icon">BAT</span>
                   <div>
                     <div class="tile-caption">BATTERY</div>
                     <div class="tile-value" id="phoneBatVal">95%</div>
                   </div>
                 </div>
                 <div class="mood-chips">
-                  <button class="mood-chip active" data-mood="HAPPY">😊 Happy</button>
-                  <button class="mood-chip" data-mood="SAD">🥺 Sad</button>
-                  <button class="mood-chip" data-mood="LONELY">🌧️ Lonely</button>
-                  <button class="mood-chip" data-mood="SLEEPY">😴 Sleepy</button>
+                  <button class="mood-chip active" data-mood="HAPPY">Happy</button>
+                  <button class="mood-chip" data-mood="LOVE">Love</button>
+                  <button class="mood-chip" data-mood="EXCITED">Excited</button>
+                  <button class="mood-chip" data-mood="COOL">Cool</button>
+                  <button class="mood-chip" data-mood="WINK">Wink</button>
+                  <button class="mood-chip" data-mood="SURPRISED">Surprised</button>
+                  <button class="mood-chip" data-mood="THINKING">Think</button>
+                  <button class="mood-chip" data-mood="ANGRY">Angry</button>
+                  <button class="mood-chip" data-mood="SAD">Sad</button>
+                  <button class="mood-chip" data-mood="LONELY">Lonely</button>
+                  <button class="mood-chip" data-mood="SLEEPY">Sleepy</button>
+                  <button class="mood-chip" data-mood="DIZZY">Dizzy</button>
                 </div>
               </div>
 
-              <!-- Spotify Bridge Card -->
+              <!-- Music Bridge Card -->
               <div class="flutter-card">
                 <div class="card-header">
-                  <span class="card-icon spotify-color">🎵</span>
-                  <span class="card-title">Spotify OLED Controller</span>
-                  <button class="mini-btn" id="spotifyPlayToggleBtn">⏯ Play/Pause</button>
+                  <span class="card-icon spotify-color">MUS</span>
+                  <span class="card-title">Music OLED Controller</span>
+                  <button class="mini-btn active" id="laptopMediaSyncBtn" title="Auto-pick from laptop media notification (Firefox/Spotify/YT Music)">Laptop: ON</button>
+                  <button class="mini-btn" id="spotifyPlayToggleBtn">Play / Pause</button>
                 </div>
                 <div class="spotify-track-box">
-                  <div class="track-play-icon" id="spotifyPlayIcon">▶</div>
+                  <div class="track-play-icon" id="spotifyPlayIcon">PLAY</div>
                   <div class="track-info">
                     <div class="track-title" id="spotifyTrackTitle">Starboy</div>
                     <div class="track-artist" id="spotifyTrackArtist">The Weeknd</div>
@@ -221,7 +230,7 @@
               <!-- Open-Meteo Weather Card -->
               <div class="flutter-card">
                 <div class="card-header">
-                  <span class="card-icon weather-color">☀️</span>
+                  <span class="card-icon weather-color">WX</span>
                   <span class="card-title">Open-Meteo Weather Sync</span>
                 </div>
                 <div class="weather-row">
@@ -230,8 +239,8 @@
                     <div class="weather-cond" id="weatherCondVal">Clear &amp; Sunny</div>
                   </div>
                   <div class="weather-btn-group">
-                    <button class="mini-btn" id="syncTimeBtn" title="Sync current time to OLED Clock">🕒 Time</button>
-                    <button class="action-btn sync-btn" id="syncWeatherBtn">🔄 Sync Live</button>
+                    <button class="mini-btn" id="syncTimeBtn" title="Sync current time to OLED Clock">Sync Time</button>
+                    <button class="action-btn sync-btn" id="syncWeatherBtn">Sync Live</button>
                   </div>
                 </div>
               </div>
@@ -239,11 +248,11 @@
               <!-- Secret Friend Nudge Card -->
               <div class="flutter-card">
                 <div class="card-header">
-                  <span class="card-icon nudge-color">💖</span>
+                  <span class="card-icon nudge-color">MSG</span>
                   <span class="card-title">Send a Friend Nudge to OLED</span>
                 </div>
                 <div class="nudge-input-row">
-                  <input type="text" id="nudgeInput" placeholder="E.g. Thinking of you! 💖" maxlength="32">
+                  <input type="text" id="nudgeInput" placeholder="E.g. Thinking of you!" maxlength="32">
                   <button class="action-btn nudge-btn" id="sendNudgeBtn">Buzz</button>
                 </div>
               </div>
@@ -260,7 +269,7 @@
               <div class="studio-preview-card">
                 <canvas id="studioCanvas" width="128" height="64"></canvas>
                 <div class="frame-controls">
-                  <button class="play-btn" id="studioPlayBtn">⏸</button>
+                  <button class="play-btn" id="studioPlayBtn">II</button>
                   <input type="range" id="frameScrubber" min="0" max="15" value="0">
                   <span id="frameCounter">1/16</span>
                 </div>
@@ -269,16 +278,16 @@
               <!-- Image Picker & Sample Animation Selector -->
               <div class="flutter-card">
                 <div class="card-header">
-                  <span class="card-icon">🎞️</span>
+                  <span class="card-icon">GIF</span>
                   <span class="card-title">Presets or Custom Image</span>
                 </div>
                 <div class="sample-anim-buttons">
-                  <button class="sample-btn active" data-sample="heart">💖 Heart</button>
-                  <button class="sample-btn" data-sample="cat">🐱 Kitty</button>
-                  <button class="sample-btn" data-sample="ghost">👻 Ghost</button>
+                  <button class="sample-btn active" data-sample="heart">Heart</button>
+                  <button class="sample-btn" data-sample="cat">Kitty</button>
+                  <button class="sample-btn" data-sample="ghost">Ghost</button>
                 </div>
                 <div class="file-upload-row">
-                  <label class="file-pick-label" for="customImageInput">🖼️ Pick Local Photo / PNG / JPG</label>
+                  <label class="file-pick-label" for="customImageInput">Pick Local Photo / PNG / JPG</label>
                   <input type="file" id="customImageInput" accept="image/*" style="display:none;">
                 </div>
               </div>
@@ -286,7 +295,7 @@
               <!-- Encoder Controls -->
               <div class="flutter-card">
                 <div class="card-header">
-                  <span class="card-icon">⚙️</span>
+                  <span class="card-icon">CFG</span>
                   <span class="card-title">Encoder Parameters</span>
                 </div>
                 <div class="toggle-row">
@@ -324,15 +333,15 @@
                 </div>
 
                 <button class="action-btn flash-btn" id="flashToKeychainBtn">
-                  ⚡ Flash &amp; Play on OLED
+                  Flash &amp; Play on OLED
                 </button>
               </div>
             </div>
 
-            <!-- TAB 3: ARCADE (TIC-TAC-TOE) -->
+            <!-- TAB 3: ARCADE (10 GAMES) -->
             <div class="tab-pane" id="tabArcade">
               <div class="reaction-banner">
-                <div class="reaction-emoji" id="arcadeReactionEmoji">😊</div>
+                <div class="reaction-emoji" id="arcadeReactionEmoji">OK</div>
                 <div class="reaction-details">
                   <div class="reaction-label">KEYCHAIN LIVE REACTION</div>
                   <div class="reaction-code" id="arcadeReactionCode">REACT:NORMAL</div>
@@ -340,51 +349,68 @@
                 <div class="gatt-sync-pill">LIVE SYNC</div>
               </div>
 
-              <div class="scoreboard">
-                <div class="score-box user-score">
-                  <span class="score-label">YOU (X)</span>
-                  <span class="score-num" id="userScore">0</span>
+              <div class="arcade-game-selector" id="arcadeGameSelector">
+                <button class="game-pill active" data-game="ttt">1. Tic-Tac-Toe</button>
+                <button class="game-pill" data-game="rps">2. RPS</button>
+                <button class="game-pill" data-game="guess">3. Guess 1-50</button>
+                <button class="game-pill" data-game="memory">4. Memory</button>
+                <button class="game-pill" data-game="reaction">5. Reflex</button>
+                <button class="game-pill" data-game="simon">6. Simon</button>
+                <button class="game-pill" data-game="blackjack">7. Blackjack 21</button>
+                <button class="game-pill" data-game="math">8. Math Sprint</button>
+                <button class="game-pill" data-game="dice">9. Dice Duel</button>
+                <button class="game-pill" data-game="whack">10. Whack Pixel</button>
+              </div>
+
+              <div id="tttGamePanel">
+                <div class="scoreboard">
+                  <div class="score-box user-score">
+                    <span class="score-label">YOU (X)</span>
+                    <span class="score-num" id="userScore">0</span>
+                  </div>
+                  <div class="score-box tie-score">
+                    <span class="score-label">TIES</span>
+                    <span class="score-num" id="tieScore">0</span>
+                  </div>
+                  <div class="score-box ai-score">
+                    <span class="score-label">BUDDY (O)</span>
+                    <span class="score-num" id="aiScore">0</span>
+                  </div>
                 </div>
-                <div class="score-box tie-score">
-                  <span class="score-label">TIES</span>
-                  <span class="score-num" id="tieScore">0</span>
-                </div>
-                <div class="score-box ai-score">
-                  <span class="score-label">BUDDY (O)</span>
-                  <span class="score-num" id="aiScore">0</span>
+
+                <div class="game-card">
+                  <div class="game-status" id="gameStatus">Your Turn (X)</div>
+                  <div class="ttt-grid">
+                    <button class="cell" data-idx="0"></button>
+                    <button class="cell" data-idx="1"></button>
+                    <button class="cell" data-idx="2"></button>
+                    <button class="cell" data-idx="3"></button>
+                    <button class="cell" data-idx="4"></button>
+                    <button class="cell" data-idx="5"></button>
+                    <button class="cell" data-idx="6"></button>
+                    <button class="cell" data-idx="7"></button>
+                    <button class="cell" data-idx="8"></button>
+                  </div>
+                  <button class="action-btn reset-game-btn" id="resetGameBtn">New Game</button>
                 </div>
               </div>
 
-              <div class="game-card">
-                <div class="game-status" id="gameStatus">Your Turn (X)</div>
-                <div class="ttt-grid">
-                  <button class="cell" data-idx="0"></button>
-                  <button class="cell" data-idx="1"></button>
-                  <button class="cell" data-idx="2"></button>
-                  <button class="cell" data-idx="3"></button>
-                  <button class="cell" data-idx="4"></button>
-                  <button class="cell" data-idx="5"></button>
-                  <button class="cell" data-idx="6"></button>
-                  <button class="cell" data-idx="7"></button>
-                  <button class="cell" data-idx="8"></button>
-                </div>
-                <button class="action-btn reset-game-btn" id="resetGameBtn">New Game</button>
-              </div>
+              <div id="miniGamePanel" class="game-card mini-game-panel" style="display:none;"></div>
             </div>
           </div>
 
           <!-- Bottom Navigation Bar -->
           <nav class="phone-nav-bar">
             <button class="nav-item active" data-tab="tabBuddy">
-              <span class="nav-icon">🏠</span>
+              <span class="nav-icon">HOME</span>
               <span class="nav-label">Buddy</span>
             </button>
             <button class="nav-item" data-tab="tabStudio">
-              <span class="nav-icon">🎞️</span>
+              <span class="nav-icon">GIF</span>
               <span class="nav-label">GIF Studio</span>
             </button>
             <button class="nav-item" data-tab="tabArcade">
-              <span class="nav-icon">🎮</span>
+              <span class="nav-icon">PLAY</span>
               <span class="nav-label">Arcade</span>
             </button>
           </nav>
@@ -394,5 +420,6 @@
   </main>
 
   <script src="simulator.js"></script>
+  <script src="games.js"></script>
 </body>
 </html>
