@@ -12,12 +12,12 @@ import 'services/weather_service.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Dark OLED system overlay styling
+  // Royal Light Blue system overlay styling
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF0B0D10),
-    systemNavigationBarIconBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarColor: Color(0xFFEAF4FF),
+    systemNavigationBarIconBrightness: Brightness.dark,
   ));
 
   final keychainState = KeychainState();
@@ -44,15 +44,14 @@ class SmartBuddyApp extends StatelessWidget {
       title: 'Smart Buddy Keychain',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0B0D10),
-        primaryColor: const Color(0xFF00F5D4),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF00F5D4),
-          secondary: Color(0xFF00BBF9),
-          surface: Color(0xFF131822),
-          background: Color(0xFF0B0D10),
-          error: Color(0xFFFF4D6D),
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: const Color(0xFFEAF4FF),
+        primaryColor: const Color(0xFF2563EB),
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFF2563EB),
+          secondary: Color(0xFF5CB3FF),
+          surface: Colors.white,
+          error: Color(0xFFE11D48),
         ),
         fontFamily: 'Roboto',
       ),

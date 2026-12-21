@@ -24,22 +24,17 @@ class GlassCard extends StatelessWidget {
     Widget card = Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: const Color(0xFF131822).withOpacity(0.72),
+        color: Colors.white.withOpacity(0.95),
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: borderColor ?? const Color(0xFF00F5D4).withOpacity(0.18),
+          color: borderColor ?? const Color(0xFF2563EB).withOpacity(0.16),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
+            color: const Color(0xFF1E40AF).withOpacity(0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
-          ),
-          BoxShadow(
-            color: const Color(0xFF00F5D4).withOpacity(0.04),
-            blurRadius: 20,
-            spreadRadius: 2,
           ),
         ],
       ),

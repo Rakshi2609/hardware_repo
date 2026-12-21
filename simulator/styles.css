@@ -1,21 +1,23 @@
 /* ==========================================================================
    Smart Buddy Keychain — Simulator & Companion App Stylesheet
-   Dark OLED Aesthetics (#0B0D10, #131822, #00F5D4, #70EE9C, #FF4D6D)
+   Royal Light Blue & Cloud White Theme (#EAF4FF, #FFFFFF, #4BA3FF, #2563EB)
    ========================================================================== */
 
 :root {
-  --bg-pitch: #0B0D10;
-  --bg-card: rgba(19, 24, 34, 0.78);
-  --bg-card-border: rgba(0, 245, 212, 0.16);
-  --cyan-accent: #00F5D4;
-  --mint-accent: #70EE9C;
-  --blue-accent: #00BBF9;
-  --amber-accent: #FFB703;
-  --coral-accent: #FF4D6D;
-  --text-muted: #8892B0;
-  --text-dim: #5A647E;
-  --text-bright: #F8F9FA;
-  --oled-blue: #00E5FF;
+  --bg-pitch: #EAF4FF;
+  --bg-card: rgba(255, 255, 255, 0.96);
+  --bg-card-border: rgba(37, 99, 235, 0.14);
+  --cyan-accent: #2563EB;
+  --royal-light: #5CB3FF;
+  --royal-soft: #DBEAFE;
+  --mint-accent: #16A34A;
+  --blue-accent: #3898FF;
+  --amber-accent: #0EA5E9;
+  --coral-accent: #E11D48;
+  --text-muted: #475569;
+  --text-dim: #64748B;
+  --text-bright: #0F172A;
+  --oled-blue: #38BDF8;
 }
 
 * {
@@ -26,7 +28,7 @@
 }
 
 body {
-  background-color: var(--bg-pitch);
+  background: linear-gradient(165deg, #F4F9FF 0%, #DFEEFF 52%, #C5E2FF 100%);
   color: var(--text-bright);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
@@ -37,13 +39,14 @@ body {
 
 /* Header */
 .app-header {
-  background: rgba(14, 18, 25, 0.85);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.12);
   padding: 16px 28px;
   position: sticky;
   top: 0;
   z-index: 100;
+  box-shadow: 0 4px 20px rgba(30, 64, 175, 0.06);
 }
 
 .header-content {
@@ -78,7 +81,7 @@ body {
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.3px;
-  background: linear-gradient(135deg, #FFF, var(--cyan-accent));
+  background: linear-gradient(135deg, #1E3A8A, #3898FF);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -472,10 +475,10 @@ body {
    RIGHT: Flutter Companion Mobile App Replica
    ========================================================================== */
 .phone-frame {
-  background: #000;
-  border: 8px solid #202738;
+  background: #1E293B;
+  border: 8px solid #1E293B;
   border-radius: 44px;
-  box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.1);
+  box-shadow: 0 28px 65px rgba(30, 64, 175, 0.22), 0 0 0 1px rgba(255,255,255,0.6);
   overflow: hidden;
   max-width: 420px;
   margin: 0 auto;
@@ -485,7 +488,7 @@ body {
 .phone-notch {
   width: 140px;
   height: 22px;
-  background: #202738;
+  background: #1E293B;
   position: absolute;
   top: 0;
   left: 50%;
@@ -496,7 +499,7 @@ body {
 }
 
 .phone-screen {
-  background: var(--bg-pitch);
+  background: linear-gradient(180deg, #7CC4FF 0%, #BBE0FF 18%, #EFF6FF 36%, #EAF3FF 100%);
   min-height: 680px;
   display: flex;
   flex-direction: column;
@@ -508,7 +511,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.12);
 }
 
 .app-bar-left {
@@ -521,13 +524,13 @@ body {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   font-weight: 800;
-  color: var(--cyan-accent);
-  background: rgba(0, 245, 212, 0.12);
-  border: 1px solid rgba(0, 245, 212, 0.3);
-  padding: 3px 6px;
-  border-radius: 6px;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #3898FF, #2563EB);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  padding: 4px 7px;
+  border-radius: 8px;
 }
-.app-bar-title { font-size: 16px; font-weight: 700; color: #FFF; }
+.app-bar-title { font-size: 16px; font-weight: 800; color: #0F172A; }
 
 .ble-pill {
   background: rgba(255, 77, 109, 0.15);
@@ -1494,3 +1497,170 @@ input:checked + .slider:before { transform: translateX(16px); }
 .file-pick-label:hover {
   background: rgba(0, 187, 249, 0.24);
 }
+
+/* ==========================================================================
+   Royal Light Blue + Cloud White + Rabbit Hero Polish
+   ========================================================================== */
+.rabbit-hero-card {
+  background: linear-gradient(135deg, #4BA3FF 0%, #2563EB 100%);
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.24), 0 4px 0 #1D4ED8;
+}
+
+.rabbit-pill {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.rabbit-hero-text h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.rabbit-hero-text p {
+  font-size: 11px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.rabbit-svg {
+  flex-shrink: 0;
+  animation: rabbitBob 2.6s ease-in-out infinite;
+}
+
+@keyframes rabbitBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.flutter-card,
+.telemetry-card,
+.game-card,
+.score-box,
+.battery-tile,
+.virtual-preview-card,
+.studio-preview-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  box-shadow: 0 8px 22px rgba(30, 64, 175, 0.07) !important;
+  color: #0F172A !important;
+}
+
+.card-title,
+.game-status,
+.weather-temp,
+.track-title,
+.tile-value,
+.studio-header h3,
+.section-title h2,
+.telemetry-card h3 {
+  color: #0F172A !important;
+}
+
+.weather-cond,
+.track-artist,
+.studio-header p,
+.subtitle,
+.tel-label,
+.sensor-hint {
+  color: #475569 !important;
+}
+
+.mode-switch,
+.screen-bar {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(37, 99, 235, 0.15);
+  border-radius: 14px;
+  padding: 5px;
+}
+
+.mode-btn,
+.screen-chip,
+.mood-chip,
+.test-chip,
+.sample-btn,
+.game-pill,
+.arcade-choice-btn,
+.mini-btn {
+  background: #F1F7FF;
+  border: 1px solid #BFDBFE;
+  color: #1E3A8A;
+}
+
+.mode-btn.active,
+.screen-chip.active,
+.mood-chip.active,
+.sample-btn.active,
+.game-pill.active,
+.mini-btn.active,
+.mini-btn.accent {
+  background: linear-gradient(180deg, #4BA3FF 0%, #2563EB 100%) !important;
+  border-color: #1D4ED8 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 0 #1D4ED8;
+}
+
+.action-btn,
+.flash-btn,
+.nudge-btn,
+.sync-btn,
+.reset-game-btn {
+  background: linear-gradient(180deg, #4BA3FF 0%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 0 #1D4ED8 !important;
+  font-weight: 800 !important;
+}
+
+.action-btn:active,
+.flash-btn:active,
+.nudge-btn:active,
+.sync-btn:active,
+.reset-game-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1D4ED8 !important;
+}
+
+.custom-spot-row input,
+.nudge-input-row input,
+.arcade-input {
+  background: #F8FAFC !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #0F172A !important;
+}
+
+.cell,
+.mem-card,
+.whack-cell,
+.reaction-pad {
+  background: #F8FAFC !important;
+  border-color: #CBD5E1 !important;
+  color: #0F172A !important;
+}
+
+.cell.x-cell { color: #2563EB !important; border-color: #60A5FA !important; }
+.cell.o-cell { color: #E11D48 !important; border-color: #FDA4AF !important; }
+
+.phone-nav-bar {
+  background: #FFFFFF !important;
+  border-top: 1px solid rgba(37, 99, 235, 0.14) !important;
+}
+.nav-item { color: #64748B !important; }
+.nav-item.active { color: #2563EB !important; }
